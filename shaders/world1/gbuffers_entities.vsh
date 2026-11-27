@@ -2,4 +2,4 @@
 
 #define THE_END
 
-#include "/program/textured_lit.vsh"
+#include "/program/lit.vsh"

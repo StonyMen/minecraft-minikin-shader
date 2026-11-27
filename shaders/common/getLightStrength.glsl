@@ -1,9 +1,20 @@
+#ifndef COMMON_GET_LIGHT_STRENGTH_GLSL
+#define COMMON_GET_LIGHT_STRENGTH_GLSL
+
+#include "/shader.h"
+#include "/common/math.glsl"
+#include "/common/transformations.glsl"
 #include "/common/getShadowDistortion.glsl"
+
+uniform sampler2D shadowtex0;
+uniform sampler2D shadowtex1;
+uniform sampler2D shadowcolor0;
 
 // the light that reaches a surface, as a colour: shadowtex1 holds the opaque
 // geometry, shadowtex0 all of it, shadowcolor0 the tint of a translucent caster
 vec3 getLightStrength(float diffuse, float skyLight, vec3 feetPos) {
-   // reduce diffuse with sky light
+   // reduce diffuse with sky light: full shadow below the first threshold, none
+   // above the second, linear in between
    diffuse *= rescale(skyLight, 0.3137, 0.6235);
 
    #ifdef GBUFFERS_HAND
@@ -55,12 +66,12 @@ vec3 getLightStrength(float diffuse, float skyLight, vec3 feetPos) {
             // fades the shadow out instead of only tinting it
             vec4 caster = texture2D(shadowcolor0, shadowUV.st);
 
-            // fixed look value: translucent shadow strength - a fully opaque caster
-            // passes 55% of the light; mode 2 keeps its tint, mode 1 its luminance
+            // a fully opaque caster passes TRANSLUCENT_SHADOW_TRANSMIT of the
+            // light; mode 2 keeps its tint, mode 1 its luminance
             #if COLORED_SHADOWS == 2
-               vec3 tint = caster.rgb * 0.55;
+               vec3 tint = caster.rgb * TRANSLUCENT_SHADOW_TRANSMIT;
             #else
-               vec3 tint = vec3(luma(caster.rgb) * 0.55);
+               vec3 tint = vec3(luma(caster.rgb) * TRANSLUCENT_SHADOW_TRANSMIT);
             #endif
 
             blocker = mix(vec3(1.0), tint, caster.a);
@@ -72,3 +83,5 @@ vec3 getLightStrength(float diffuse, float skyLight, vec3 feetPos) {
 
    return vec3(diffuse);
 }
+
+#endif

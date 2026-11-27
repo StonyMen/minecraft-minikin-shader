@@ -1,5 +1,4 @@
-uniform sampler2D gtexture;
-uniform sampler2D lightmap;
+#include "/shader.h"
 
 varying vec2 lightUV;
 varying vec2 texUV;

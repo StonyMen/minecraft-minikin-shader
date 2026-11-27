@@ -2,12 +2,6 @@
 
 #include "/shader.h"
 
-uniform sampler2D gtexture;
-uniform vec3 fogColor;
-uniform vec3 sunPosition;
-uniform vec3 moonPosition;
-uniform float rainStrength;
-
 varying float fogMix;
 varying float cloudTopness;
 varying vec2 texUV;
@@ -20,11 +14,10 @@ varying vec4 color;
 // one texel is one cloud block, so an empty alpha next to this one means we are
 // on the edge of a block
 float cloudEdge(vec2 uv) {
-   float texel = 1.0/256.0;
-   float around = texture2D(gtexture, uv + vec2(texel, 0.0)).a
-                + texture2D(gtexture, uv - vec2(texel, 0.0)).a
-                + texture2D(gtexture, uv + vec2(0.0, texel)).a
-                + texture2D(gtexture, uv - vec2(0.0, texel)).a;
+   float around = texture2D(gtexture, uv + vec2(CLOUD_TEXEL, 0.0)).a
+                + texture2D(gtexture, uv - vec2(CLOUD_TEXEL, 0.0)).a
+                + texture2D(gtexture, uv + vec2(0.0, CLOUD_TEXEL)).a
+                + texture2D(gtexture, uv - vec2(0.0, CLOUD_TEXEL)).a;
 
    return clamp(4.0 - around, 0.0, 1.0);
 }
@@ -54,18 +47,11 @@ void main() {
 
    // warm yellow overhead, orange only near the horizon; the range is short on
    // purpose, spreading the warmth over the whole day turns daylight red
-   float warmth = (1.0 - rescale(sunHeight, 0.0, 0.22)) * daylight;
+   float warmth = (1.0 - rescale(sunHeight, 0.0, CLOUD_WARMTH_HEIGHT)) * daylight;
 
-   // fixed look value: sunset cloud warmth - how much of the orange reaches the
-   // daylight white; 0.0 keeps it white all day, 1.0 gives full orange up to
-   // sunHeight 0.22. only the sun is affected
-   vec3 sunColor  = mix(vec3(1.0, 0.86, 0.74),
-                        vec3(1.0, 0.55, 0.32), warmth * 0.6);
+   vec3 sunColor = mix(CLOUD_DAY_COLOR, CLOUD_SUNSET_COLOR, warmth * CLOUD_WARMTH_GAIN);
 
-   // the moon is the sun seen through a lot of air: dim and blue
-   vec3 moonColor = vec3(0.52, 0.70, 1.0);
-
-   vec3 lightColor = mix(moonColor, sunColor, daylight);
+   vec3 lightColor = mix(CLOUD_MOON_COLOR, sunColor, daylight);
 
    // rain puts a lid on the sky, so the cloud stops reacting to the light
    float clearSky = 1.0 - rainStrength;
@@ -78,7 +64,7 @@ void main() {
                    * (1.0 + CLOUD_LIGHT_GAIN * exposure * lightColor);
 
    // forward scattering: the rim of a block is where the most light gets through
-   float glow = pow(clamp(lightDot, 0.0, 1.0), 8.0);
+   float glow = pow(clamp(lightDot, 0.0, 1.0), CLOUD_RIM_SHARPNESS);
    float edge = cloudEdge(texUV);
 
    cloudColor += lightColor * glow * (0.3 + 0.7 * edge) * CLOUD_SILVER_LINING * clearSky;

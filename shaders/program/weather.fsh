@@ -1,7 +1,5 @@
 #include "/shader.h"
 
-uniform sampler2D gtexture;
-
 varying vec2 texUV;
 varying vec4 color;
 

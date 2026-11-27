@@ -2,4 +2,4 @@
 
 #define THE_NETHER
 
-#include "/program/textured_lit.fsh"
+#include "/program/lit.fsh"

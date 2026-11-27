@@ -1,9 +1,12 @@
+#ifndef COMMON_MATH_GLSL
+#define COMMON_MATH_GLSL
+
 float random(vec2 v) {
-	return fract(sin(dot(v, vec2(18.9898, 28.633))) * 4378.5453);
+   return fract(sin(dot(v, vec2(18.9898, 28.633))) * 4378.5453);
 }
 
 vec3 random3(vec3 v) {
-   v = fract(v * vec3(0.3183099, 0.3678794, 0.7071068)); // 1/π, 1/e, 1/√2
+   v = fract(v * vec3(0.3183099, 0.3678794, 0.7071068)); // 1/pi, 1/e, 1/sqrt(2)
    v += dot(v, v.yzx + 19.19);
 
    return fract(vec3(v.x * v.y * 95.4307,
@@ -48,7 +51,7 @@ vec3 bandify(vec3 value, float bands) {
 }
 
 float fogify(float x, float w) {
-	return w / (x * x + w);
+   return w / (x * x + w);
 }
 
 float smoothe(float x) {
@@ -62,3 +65,5 @@ float pow3(float x) {
 float slopeTo1(float x, float m) {
    return max(0.0, x*m - (m - 1.0));
 }
+
+#endif

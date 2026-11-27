@@ -1,9 +1,5 @@
 #include "/shader.h"
 
-uniform float screenBrightness;
-uniform ivec2 eyeBrightnessSmooth;
-uniform sampler2D gtexture;
-
 varying float fogMix;
 varying float reflectivity;
 varying float waterTexStrength;
@@ -15,54 +11,32 @@ varying vec3 normal;
 varying vec4 ambient;
 varying vec4 color;
 
-#if HAND_DYNAMIC_LIGHTING == 0
-   uniform int heldBlockLightValue;
-#elif HAND_DYNAMIC_LIGHTING == 1
-   #define heldBlockLightValue 14
-#endif
-
-#ifdef VOXY
-   varying float vanillaMix;
-#endif
-
 #include "/common/math.glsl"
-#include "/common/getTorchColor.fsh"
+#include "/common/getTorchColor.glsl"
 
 void main() {
    if (fogMix > 0.999) {
       discard;
    }
 
-   vec4 albedo  = texture2D(gtexture, texUV);
-   vec4 ambient = ambient;
-   vec4 color   = color;
-
-   #ifdef VOXY
-      vec4 vanilla = albedo * color * ambient;
-   #endif
+   vec4 albedo      = texture2D(gtexture, texUV);
+   vec4 ambientTint = ambient;
+   vec4 tint        = color;
 
    if (reflectivity > WATER_REFLECTIVITY - 0.01) {
       albedo.rgb = rescale(albedo.rgb * waterTexStrength, vec3(WATER_GLINT_CUTOFF), vec3(1.0));
       albedo.rgb = vec3(WATER_BRIGHTNESS) + WATER_GLINT_BRIGHTNESS * albedo.rgb;
 
-      #define WATER_BUFFER color
-
       // pull the biome tint towards its own luminance: 0 is colourless,
       // 1 keeps the vanilla biome colour
-      color.rgb = mix(vec3(luma(color.rgb)), color.rgb, WATER_SATURATION);
+      tint.rgb = mix(vec3(luma(tint.rgb)), tint.rgb, WATER_SATURATION);
 
-      WATER_BUFFER.a = min(WATER_BUFFER.a, WATER_A);
+      tint.a = min(tint.a, WATER_A);
    }
 
-   ambient.rgb += getTorchColor(lightUV.s, ambient.rgb, feetPos);
+   ambientTint.rgb += getTorchColor(lightUV.s, ambientTint.rgb, feetPos);
 
-   albedo *= color * ambient;
-
-   #ifdef VOXY
-      float reflectivity = mix(reflectivity, 0.0, vanillaMix);
-
-      albedo = mix(albedo, vanilla, vanillaMix);
-   #endif
+   albedo *= tint * ambientTint;
 
    albedo.rgb = mix(albedo.rgb, gradientFogColor, fogMix);
 

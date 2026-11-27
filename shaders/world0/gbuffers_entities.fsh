@@ -2,4 +2,4 @@
 
 #define OVERWORLD
 
-#include "/program/textured_lit.fsh"
+#include "/program/lit.fsh"

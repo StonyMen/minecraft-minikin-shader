@@ -1,8 +1,7 @@
-uniform mat4 gbufferModelView;
-uniform mat4 gbufferModelViewInverse;
-uniform mat4 gbufferProjection;
-uniform mat4 gbufferProjectionInverse;
-uniform vec3 cameraPosition;
+#ifndef COMMON_TRANSFORMATIONS_GLSL
+#define COMMON_TRANSFORMATIONS_GLSL
+
+// the matrices and cameraPosition this file needs come from common/uniforms.glsl
 
 vec3 nvec3(vec4 pos) {
    return pos.xyz / pos.w;
@@ -70,3 +69,16 @@ vec3 view2ndc(vec3 view) {
 vec3 view2screen(vec3 view) {
    return ndc2screen(view2ndc(view));
 }
+
+// normals travel through colortex6, which is a 0-1 buffer. packing and unpacking
+// have their own names so nobody has to read "ndc2screen(normal)" and wonder
+// which space the normal is in
+vec3 encodeNormal(vec3 normal) {
+   return 0.5*normal + 0.5;
+}
+
+vec3 decodeNormal(vec3 encoded) {
+   return 2.0*encoded - 1.0;
+}
+
+#endif

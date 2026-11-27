@@ -2,4 +2,4 @@
 
 #define THE_NETHER
 
-#include "/program/textured_lit.vsh"
+#include "/program/lit.vsh"

@@ -3,4 +3,4 @@
 #define OVERWORLD
 #define GBUFFERS_HAND
 
-#include "/program/textured_lit.fsh"
+#include "/program/lit.fsh"

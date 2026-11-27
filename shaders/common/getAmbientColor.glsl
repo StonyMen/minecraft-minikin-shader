@@ -1,15 +1,24 @@
+#ifndef COMMON_GET_AMBIENT_COLOR_GLSL
+#define COMMON_GET_AMBIENT_COLOR_GLSL
+
+#include "/shader.h"
+
+// ambient light taken from the vanilla lightmap, plus a warm boost near sunrise
+// and sunset so the sky light does not read as flat grey
 vec4 getAmbientColor(float skyLight, float sunHeight) {
    vec4 ambient = texture2D(lightmap, vec2(AMBIENT_UV.s, skyLight));
 
    #ifdef OVERWORLD
       float brightness = clamp(screenBrightness, 0.0, 1.0);
       float x = ambient.g;
-      float final = (((0.8494 * x + 0.9687) * x - 5.238) * x + 3.711) * x - 0.2864;
+      // fitted curve over the lightmap's green channel: 0 in deep shadow, about
+      // 1 in full daylight. the coefficients are a fit, not tunables
+      float boost = (((0.8494 * x + 0.9687) * x - 5.238) * x + 3.711) * x - 0.2864;
 
-      final = max(0.0, final);
+      boost = max(0.0, boost);
 
       ambient.rgb = mix(
-         min(vec3(1.0), ambient.rgb + vec3(final) * clamp(0.2*sunHeight, 0.0, 1.0)),
+         min(vec3(1.0), ambient.rgb + vec3(boost) * clamp(0.2*sunHeight, 0.0, 1.0)),
          ambient.rgb,
          brightness
       );
@@ -17,3 +26,5 @@ vec4 getAmbientColor(float skyLight, float sunHeight) {
 
    return ambient;
 }
+
+#endif

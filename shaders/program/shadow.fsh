@@ -1,4 +1,4 @@
-uniform sampler2D gtexture;
+#include "/shader.h"
 
 varying vec2 texUV;
 varying float alpha;

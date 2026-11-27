@@ -1,19 +1,18 @@
-uniform float fogEnd, fogStart;
-uniform float near, far;
+#ifndef COMMON_GET_FOG_MIX_GLSL
+#define COMMON_GET_FOG_MIX_GLSL
 
-#if defined GBUFFERS_SKYTEXTURED
-   // only needed for the shallow render distance case, where the water
-   // fog end never gets closer than the render distance
-   uniform int isEyeInWater;
-#endif
+#include "/shader.h"
+#include "/common/math.glsl"
 
-float calcFogMix(vec3 feetPos, float fogStartMult, float far) {
+// fogStartMult scales the vanilla start distance: 1.0 keeps it, smaller values
+// start the fog farther out
+float calcFogMix(vec3 feetPos, float fogStartMult, float farDist) {
    float len = length(feetPos);
    float cylinderLen = max(length(feetPos.xz), abs(feetPos.y));
 
    return max(
       rescale(len, fogStartMult * fogStart, fogEnd),
-      rescale(cylinderLen, fogStartMult * (far - clamp(0.1 * far, 4.0, 64.0)), far)
+      rescale(cylinderLen, fogStartMult * (farDist - clamp(0.1 * farDist, 4.0, 64.0)), farDist)
    );
 }
 
@@ -26,12 +25,9 @@ float getFogMix(vec3 feetPos) {
       return isEyeInWater > 0 ? rescale(length(feetPos), fogStart, fogEnd) : 0.0;
    #else
 
-   #if defined VOXY && !defined GBUFFERS_SKYBASIC && !defined GBUFFERS_CLOUDS
-      float far = 48000.0;
-      float near = 16.0;
-   #endif
-
    #ifndef ENABLE_FOG
+      // with the option off there is no fog, unless an effect such as blindness
+      // has pulled fogEnd below the render distance
       if (fogEnd >= far) {
          return 0.0;
       }
@@ -63,3 +59,5 @@ float getFogMix(vec3 feetPos) {
    #endif
    #endif
 }
+
+#endif

@@ -2,13 +2,6 @@
 
 attribute vec4 mc_Entity;
 
-uniform float frameTimeCounter;
-uniform float rainStrength;
-uniform float screenBrightness;
-uniform int worldTime;
-uniform sampler2D lightmap;
-uniform vec3 sunPosition;
-
 varying float fogMix;
 varying float reflectivity;
 varying float waterTexStrength;
@@ -20,30 +13,27 @@ varying vec3 normal;
 varying vec4 ambient;
 varying vec4 color;
 
-#ifdef VOXY
-   varying float vanillaMix;
-#endif
-
 #include "/common/math.glsl"
 #include "/common/transformations.glsl"
-#include "/common/getFogMix.vsh"
-#include "/common/getFogColor.vsh"
+#include "/common/getFogMix.glsl"
+#include "/common/getFogColor.glsl"
 #include "/common/getAmbientColor.glsl"
-#include "/common/getViewPosition.vsh"
-#include "/common/getWaterTextureStrength.vsh"
-#include "/common/getWaterWave.vsh"
+#include "/common/getViewPosition.glsl"
+#include "/common/getWaterTextureStrength.glsl"
+#include "/common/getWaterWave.glsl"
 
 void main() {
    gl_Position = ftransform();
 
    float sunHeight = view2feet(sunPosition).y;
 
-   color        = gl_Color;
-   texUV        = (gl_TextureMatrix[0] * gl_MultiTexCoord0).st;
-   lightUV      = (gl_TextureMatrix[1] * gl_MultiTexCoord1).st;
-   normal       = gl_Normal;
-   ambient      = getAmbientColor(lightUV.t, sunHeight);
-   reflectivity = GLASS_REFLECTIVITY;
+   color            = gl_Color;
+   texUV            = (gl_TextureMatrix[0] * gl_MultiTexCoord0).st;
+   lightUV          = (gl_TextureMatrix[1] * gl_MultiTexCoord1).st;
+   normal           = gl_Normal;
+   ambient          = getAmbientColor(lightUV.t, sunHeight);
+   reflectivity     = GLASS_REFLECTIVITY;
+   waterTexStrength = 0.0;
 
    feetPos = view2feet(getViewPosition());
    fogMix = getFogMix(feetPos);
@@ -52,11 +42,7 @@ void main() {
    ambient.rgb *= color.a;
    color.a = 1.0;
 
-   #ifdef VOXY
-      vanillaMix = calcFogMix(feetPos, 0.3, far);
-   #endif
-
-   if (mc_Entity.x == 10008.0) {
+   if (mc_Entity.x == BLOCK_WATER) {
       float posRandom = random(floor(feetPos.xz) + floor(cameraPosition.xz));
 
       #if WATER_WAVE_SIZE > 0
@@ -71,5 +57,5 @@ void main() {
       waterTexStrength = getWaterTextureStrength(posRandom);
    }
 
-   normal = ndc2screen(normal);
+   normal = encodeNormal(normal);
 }
