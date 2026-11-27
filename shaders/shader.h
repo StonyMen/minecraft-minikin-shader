@@ -24,9 +24,11 @@
 #define OVERWORLD_FOG_MIN_SLIDER 2 //[0 1 2 3 4 5 6 7 8 9 10]
 #define WEATHER_OPACITY 0.5 //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
 
-// reflections are per surface, on a 0-10 scale: BLOCK_REFLECTIONS is baked into
-// each block's reflectivity in lit.fsh, WATER_REFLECTION_STRENGTH is applied in
-// final.fsh. 0 disables both the value and the trace
+// reflections share one 0-10 scale on every surface: 10 is a full mirror, 5 is
+// a half-strength mix, 0 turns both the value and the trace off. the two knobs
+// differ only in where they are applied - blocks bake theirs in lit.fsh through
+// BLOCK_REFLECTION_SCALE below, the water is scaled in common/ssr.glsl - so the
+// same number has to produce the same strength on both
 #define BLOCK_REFLECTIONS 5          //[0 1 2 3 4 5 6 7 8 9 10]
 #define WATER_REFLECTION_STRENGTH 5  //[0 1 2 3 4 5 6 7 8 9 10]
 #define SSR_MAX_STEPS 10     //[1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 20 24 32 64 96 128 256 512]
@@ -49,12 +51,12 @@ const float entityShadowDistanceMul = 0.25; //[0.125 0.2 0.25 0.333 0.5 0.75 1.0
 const float sunPathRotation = -30.0; //[-90.0 -85.0 -80.0 -75.0 -70.0 -65.0 -60.0 -55.0 -50.0 -45.0 -40.0 -35.0 -30.0 -25.0 -20.0 -15.0 -10.0 -5.0 0.0 5.0 10.0 15.0 20.0 25.0 30.0 35.0 40.0 45.0 50.0 55.0 60.0 65.0 70.0 75.0 80.0 85.0 90.0]
 
 // the cloud geometry is vanilla, these options only shade it
-#define CLOUD_LIGHT_GAIN 0.5        //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0 1.05 1.1 1.15 1.2 1.25 1.3 1.35 1.4 1.45 1.5]
+#define CLOUD_LIGHT_GAIN 0.5        //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0 1.05 1.1 1.15 1.2 1.25 1.3 1.35 1.4 1.45 1.5 1.55 1.6 1.65 1.7 1.75 1.8 1.85 1.9 1.95 2.0]
 #define CLOUD_SILVER_LINING 0.5     //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
 #define CLOUD_WEATHER_DARKNESS 0.15 //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
 
 #define WATER_WAVE_SIZE 1          //[0 1 2 3 4 5 6 7 8 9 10]
-#define WATER_WAVE_SPEED 2         //[1 2 3 4 5 6 7 8 9 10]
+#define WATER_WAVE_SPEED 2         //[0 1 2 3 4 5 6 7 8 9 10]
 #define WATER_BRIGHTNESS 0.5       //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
 #define WATER_SATURATION 0.8       //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
 #define WATER_A 0.8                //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
@@ -64,7 +66,7 @@ const float sunPathRotation = -30.0; //[-90.0 -85.0 -80.0 -75.0 -70.0 -65.0 -60.
 
 #define END_STARS_SPEED  0.01  //[0.002 0.005 0.01 0.02 0.05 0.1 0.5]
 #define END_STARS_AMOUNT 128.0 //[128.0 256.0 512.0 1024.0 2048.0]
-#define END_STARS_OPACITY 0.5 //[0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0]
+#define END_STARS_OPACITY 0.2 //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
 
 #define FLAT_LIGHTING
 #define GLOWING_ORES
@@ -122,6 +124,17 @@ const vec3  TORCH_MID_COLOR   = vec3(1.0, 0.8, 0.6);
 const vec3  TORCH_CORE_COLOR  = vec3(1.0, 0.85, 0.7);
 #define TORCH_CORE_SHARPNESS 8.0
 
+// reflections
+//
+// the water starts from a reflectivity of 0.99, so WATER_REFLECTION_SCALE only
+// has to bring one slider unit down to a tenth of that. a block starts from its
+// own baked gain, which tops out near 0.15 for a typical reflective block (the
+// table in blockReflectivity.glsl is deliberately conservative on darker
+// blocks), so its scale has to be several times larger for the same slider
+// number to mean the same thing. at 5 a typical block lands where the water
+// does, at a bit under half
+#define BLOCK_REFLECTION_SCALE 0.7
+
 // water
 #define WATER_WAVE_REACH 20.0
 #define WATER_WAVE_REACH_BIAS 0.4
@@ -171,8 +184,13 @@ const vec3  END_FLASH_LIGHT_COLOR = vec3(1.0, 0.92, 1.0);
 
 const float NORMALIZE_TIME = 1.0/24000.0;
 
-const float OVERWORLD_FOG_MIN = 1.0 - 0.1*OVERWORLD_FOG_MAX_SLIDER;
-const float OVERWORLD_FOG_MAX = 1.0 - 0.1*OVERWORLD_FOG_MIN_SLIDER;
+// the two fog sliders are independent, so the order has to be repaired rather
+// than trusted: clamp() with a min above its max is undefined in glsl, and a
+// player who drags the pair past each other would otherwise get garbage fog
+const float OVERWORLD_FOG_SLIDER_A = 1.0 - 0.1*OVERWORLD_FOG_MAX_SLIDER;
+const float OVERWORLD_FOG_SLIDER_B = 1.0 - 0.1*OVERWORLD_FOG_MIN_SLIDER;
+const float OVERWORLD_FOG_MIN = min(OVERWORLD_FOG_SLIDER_A, OVERWORLD_FOG_SLIDER_B);
+const float OVERWORLD_FOG_MAX = max(OVERWORLD_FOG_SLIDER_A, OVERWORLD_FOG_SLIDER_B);
 
 const vec2 AMBIENT_UV = vec2(8.0/255.0, 247.0/255.0);
 const vec2 TORCH_UV_SCALE = vec2(8.0/255.0, 231.0/255.0);

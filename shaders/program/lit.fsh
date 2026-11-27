@@ -186,7 +186,8 @@ void main() {
    gl_FragData[0] = albedo;
 
    #if BLOCK_REFLECTIONS > 0
-      float reflectivity = max(0.0, (albedoLuma - blockReflectivity.y) * blockReflectivity.x * 0.2*BLOCK_REFLECTIONS);
+      float reflectivity = max(0.0, (albedoLuma - blockReflectivity.y) * blockReflectivity.x
+                                    * BLOCK_REFLECTION_SCALE*BLOCK_REFLECTIONS);
 
       gl_FragData[1] = vec4(normal, 1.0);
       gl_FragData[2] = vec4(reflectivity, blockReflectivity.z, 0.5, 1.0);
