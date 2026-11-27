@@ -30,6 +30,9 @@ uniform float fogEnd;
 uniform float frameTimeCounter;
 uniform float rainStrength;
 uniform float screenBrightness;
+// 0-1 strength of the end flash vanilla added in 1.21.9, interpolated by iris
+// across the tick. zero in every other dimension
+uniform float endFlashIntensity;
 uniform float viewWidth;
 uniform float viewHeight;
 uniform int   worldTime;

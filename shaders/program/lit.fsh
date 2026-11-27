@@ -35,7 +35,7 @@ varying vec3 gradientFogColor;
 // drawn in the overworld (and anywhere else someone puts it), not only in the end
 #include "/common/endPortal.glsl"
 
-#ifdef ENABLE_SHADOWS
+#ifdef HAS_SHADOWS
    varying vec3 lightColor;
    varying float diffuse;
 
@@ -113,16 +113,29 @@ void main() {
 
    float albedoLuma = luma(albedo.rgb);
 
+   #ifdef HAS_SHADOWS
+      float lightBrightness = max(0.0, LIGHT_BRIGHTNESS - 0.5*pow3(albedoLuma));
+   #endif
+
    #ifdef ENABLE_SHADOWS
       // a colour, not a number: tinting and shadowing are the same operation
       vec3 lightStrength = getLightStrength(diffuse, lightUV.t, feetPos);
-      float lightBrightness = max(0.0, LIGHT_BRIGHTNESS - 0.5*pow3(albedoLuma));
 
       lightStrength = max(lightStrength, SHADOW_AMBIENT_FLOOR*lightSourceLevel);
 
       // raise g/b for bluer shadows, 1.0 for none
       ambient.rgb *= mix(SHADOW_TINT, vec3(1.0), lightStrength);
       ambient.rgb *= SHADOW_AMBIENT_FLOOR + (lightBrightness * lightStrength) * lightColor;
+   #endif
+
+   #ifdef END_FLASH_SHADOWS
+      // added, never multiplied: with no flash the term is exactly zero, so the
+      // end keeps the brightness it has today and the flash is the only thing
+      // that ever changes. the shadow lookup is the overworld one, so the light
+      // disappears where the flash is blocked
+      vec3 flashLight = getLightStrength(diffuse, lightUV.t, feetPos);
+
+      ambient.rgb += flashLight * lightBrightness * END_FLASH_LIGHT_COLOR * END_FLASH_LIGHT_GAIN;
    #endif
 
    ambient.rgb += getTorchColor(lightUV.s, ambient.rgb, feetPos);

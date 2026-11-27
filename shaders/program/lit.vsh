@@ -41,7 +41,7 @@ varying vec3 gradientFogColor;
 #include "/common/getFogColor.glsl"
 #include "/common/getViewPosition.glsl"
 
-#ifdef ENABLE_SHADOWS
+#ifdef HAS_SHADOWS
    varying vec3 lightColor;
    varying float diffuse;
 
@@ -107,10 +107,26 @@ void main() {
    fogMix = mix(fogMix, fogMix*fogMix, lightSourceLevel);
    gradientFogColor = getFogColor(fogMix, feetPos);
 
-   #ifdef ENABLE_SHADOWS
-      float skyLight = clamp(lightUV.t, 0.0, 1.0);
+   #ifdef HAS_SHADOWS
+      #ifdef END_FLASH_SHADOWS
+         // there is no sun or moon here, so the flash is the only directional
+         // light. its intensity is the engine's, already faded in and out across
+         // the tick, and the direction is the same one iris rotated the shadow
+         // pass to, so the two cannot drift apart
+         float facing = clamp(2.5*dot(normalize(gl_NormalMatrix * gl_Normal),
+                                      normalize(shadowLightPosition)),
+                              -0.3333, 1.0);
 
-      diffuse = getDiffuse(sunHeight, skyLight, isThin, fogMix);
-      lightColor = getLightColor(sunHeight, skyLight);
+         diffuse = (isThin ? DIFFUSE_THIN : facing)
+                 * (1.0 - fogMix)
+                 * endFlashIntensity;
+
+         lightColor = END_FLASH_LIGHT_COLOR;
+      #else
+         float skyLight = clamp(lightUV.t, 0.0, 1.0);
+
+         diffuse = getDiffuse(sunHeight, skyLight, isThin, fogMix);
+         lightColor = getLightColor(sunHeight, skyLight);
+      #endif
    #endif
 }

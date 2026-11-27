@@ -74,6 +74,19 @@ const float sunPathRotation = -30.0; //[-90.0 -85.0 -80.0 -75.0 -70.0 -65.0 -60.
    #define ENABLE_SHADOWS
 #endif
 
+// the end has no sun, but it periodically fires a flash from a random direction.
+// iris points shadowLightPosition at that direction and rotates the shadow pass
+// to match, as soon as shaders.properties declares endFlashShadows. the flash is
+// the only directional light there, so this stays on even when the overworld
+// toggle is off: the two dimensions never share a frame
+#ifdef THE_END
+   #define END_FLASH_SHADOWS
+#endif
+
+#if defined ENABLE_SHADOWS || defined END_FLASH_SHADOWS
+   #define HAS_SHADOWS
+#endif
+
 // =============================================================================
 // 2. hidden tunables
 //
@@ -124,6 +137,11 @@ const vec3  END_AMBIENT_TINT = vec3(0.83, 0.7, 1.0);
 const vec4  END_STAR_DECAY   = vec4(200.0, 500.0, 100.0, 100.0);
 #define END_AMBIENT_TILT 0.02
 #define END_SKY_TINT 0.9
+
+// the flash: near white with the same violet lean as the ambient tint, and dim
+// enough that the lightmap pulse vanilla already applies is not doubled
+const vec3  END_FLASH_LIGHT_COLOR = vec3(1.0, 0.92, 1.0);
+#define END_FLASH_LIGHT_GAIN 0.5
 
 // =============================================================================
 // 3. structural constants
