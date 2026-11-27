@@ -55,9 +55,11 @@ def check_includes() -> None:
 
 
 def check_conditionals() -> None:
-    # shaders.properties is preprocessed by iris with the same directives, so a
-    # stray #endif there breaks the pack just like one in a shader
-    for path in sources() + [SHADERS / "shaders.properties"]:
+    # shaders.properties and block.properties are preprocessed by iris with the
+    # same directives, so a stray #endif there breaks the pack just like one in
+    # a shader; an unterminated #if silently drops every line after it
+    preprocessed = [SHADERS / "shaders.properties", SHADERS / "block.properties"]
+    for path in sources() + preprocessed:
         depth = 0
         for number, line in enumerate(text(path).splitlines(), 1):
             stripped = line.strip()
@@ -72,10 +74,10 @@ def check_conditionals() -> None:
             errors.append(f"{rel(path)}: {depth} unterminated #if")
 
 
-# 330 compatibility keeps every legacy built-in (gl_Vertex, varying, texture2D,
-# gl_FragData, ftransform) legal, so the bodies need no rewrite, while Iris takes
-# the same VanillaTransformer branch it already takes for #version 120.
-# See docs: shaders.properties / how-to / compatibility_vs_core
+# 330 compatibility, not 330 core: core forbids the compatibility names the
+# bodies still use (chunkOffset, gl_FragData, texture2D), and iris rewrites both
+# into 330 core internally anyway, so core would buy nothing and risk the
+# patcher's less-tested path. See docs: how-to / compatibility_vs_core
 EXPECTED_VERSION = "#version 330 compatibility"
 
 

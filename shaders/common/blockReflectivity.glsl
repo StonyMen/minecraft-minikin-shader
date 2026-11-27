@@ -27,7 +27,9 @@ const vec3 BLOCK_REFLECTIVITY[REFLECTIVITY_COUNT] = vec3[REFLECTIVITY_COUNT](
    vec3(0.70, 0.50, 0.07), // blue ice
    vec3(0.60, 0.40, 0.07), // packed ice
    vec3(0.20, 0.00, 0.04), // metal storage blocks
-   vec3(0.10, 0.00, 0.05)  // quartz blocks
+   vec3(0.10, 0.00, 0.05), // quartz blocks
+   vec3(0.65, 0.30, 0.07), // copper grates, doors, trapdoors and bulbs
+   vec3(0.65, 0.30, 0.07)  // copper chains and lanterns
 );
 
 #endif

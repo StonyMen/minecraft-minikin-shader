@@ -1,6 +1,10 @@
 #ifndef SHADER_H
 #define SHADER_H
 
+// target versions: minecraft 1.20.1 and later, on iris. anything that leans on
+// a newer block id, a newer iris uniform or a newer attribute is wrapped in a
+// MC_VERSION test, so the oldest target loads without naming what it lacks
+
 // =============================================================================
 // 1. player options
 //
@@ -89,7 +93,11 @@ const float sunPathRotation = -30.0; //[-90.0 -85.0 -80.0 -75.0 -70.0 -65.0 -60.
 // to match, as soon as shaders.properties declares endFlashShadows. the flash is
 // the only directional light there, so this stays on even when the overworld
 // toggle is off: the two dimensions never share a frame
-#ifdef THE_END
+// the version test is part of the condition because the flash itself only
+// arrived in 1.21.9, and iris_inline_glint is a second signal from the same
+// release line, so a version scheme that no longer maps to 12109 still keeps
+// the flash alive
+#if defined THE_END && (MC_VERSION >= 12109 || defined IRIS_INLINE_GLINT)
    #define END_FLASH_SHADOWS
 #endif
 
@@ -106,7 +114,7 @@ const float sunPathRotation = -30.0; //[-90.0 -85.0 -80.0 -75.0 -70.0 -65.0 -60.
 // =============================================================================
 // 2. hidden tunables
 //
-// no value list on purpose: Iris only treats a define as an option when it is
+// no value list on purpose: a define only becomes a menu option when it is
 // followed by //[...], so nothing here reaches the menu and nothing is saved.
 // to promote one, three steps and no code moves:
 //   1. append a value list

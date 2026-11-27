@@ -25,6 +25,6 @@
 
 // common/blockReflectivity.glsl: block.<20000 + index>
 #define REFLECTIVITY_INDEX_BASE 20000.0
-#define REFLECTIVITY_COUNT 18
+#define REFLECTIVITY_COUNT 20
 
 #endif
