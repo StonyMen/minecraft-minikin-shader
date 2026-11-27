@@ -11,13 +11,26 @@ varying vec4 color;
 #endif
 
 void main() {
+   // with the option off the pass still runs, so it has to drop its fragments
+   // here instead; nothing is drawn and the clear colour shows through
+   #ifndef ENABLE_SKY
+      discard;
+   #endif
+
    #ifdef THE_END
       // the End's sky is a tiled texture with the star streaks generated on top
       // of it. vanilla multiplies the whole sample by the vertex colour, not
       // just the alpha like the overworld sun and moon
       vec4 albedo = texture2D(gtexture, texUV) * color;
 
-      albedo.rgb = mix(albedo.rgb, albedo.rgb * fogColor, END_SKY_TINT);
+      // the fog mix is only needed where vanilla brightened the sky. 1.21.9 is
+      // where the End sky was reworked; before that the vertex colour already
+      // carries vanilla's darkening, so mixing in the near-black end fog on top
+      // of it erases the sky. the inline glint test is the usual second signal
+      // for a version scheme that no longer maps to 12109
+      #if MC_VERSION >= 12109 || defined IRIS_INLINE_GLINT
+         albedo.rgb = mix(albedo.rgb, albedo.rgb * fogColor, END_SKY_TINT);
+      #endif
 
       // the star field is a polar grid over the dome: slice picks the cell, so
       // every cell gets its own streak direction, and invDist is how far the

@@ -12,6 +12,12 @@ varying vec4 color;
 #include "/common/transformations.glsl"
 
 void main() {
+   // with the option off the pass still runs, so it has to drop its fragments
+   // here instead; nothing is drawn and the clear colour shows through
+   #ifndef ENABLE_SKY
+      discard;
+   #endif
+
    vec4 tint = color;
 
    vec2 uv = gl_FragCoord.xy / vec2(viewWidth, viewHeight);

@@ -23,6 +23,12 @@ float cloudEdge(vec2 uv) {
 }
 
 void main() {
+   // with the option off the pass still runs, so it has to drop its fragments
+   // here instead; nothing is drawn and the clear colour shows through
+   #ifndef ENABLE_SKY
+      discard;
+   #endif
+
    vec4 albedo = texture2D(gtexture, texUV);
 
    // threshold kept low on purpose: mipmaps blur the alpha at distance and a
