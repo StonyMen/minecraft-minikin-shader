@@ -71,10 +71,22 @@ def check_conditionals() -> None:
             errors.append(f"{rel(path)}: {depth} unterminated #if")
 
 
+# 330 compatibility keeps every legacy built-in (gl_Vertex, varying, texture2D,
+# gl_FragData, ftransform) legal, so the bodies need no rewrite, while Iris takes
+# the same VanillaTransformer branch it already takes for #version 120.
+# See docs: shaders.properties / how-to / compatibility_vs_core
+EXPECTED_VERSION = "#version 330 compatibility"
+
+
 def check_wrappers() -> None:
     for path in sorted(SHADERS.glob("world*/*.vsh")) + sorted(SHADERS.glob("world*/*.fsh")):
-        if not text(path).lstrip().startswith("#version"):
+        first = text(path).lstrip().splitlines()
+        if not first or not first[0].startswith("#version"):
             errors.append(f"{rel(path)}: missing #version")
+        elif first[0].strip() != EXPECTED_VERSION:
+            errors.append(
+                f"{rel(path)}:1: expected '{EXPECTED_VERSION}', found '{first[0].strip()}'"
+            )
 
 
 DEFINE_RE = re.compile(r"^\s*#define\s+([A-Za-z_]\w*)\s*(.*)$")
