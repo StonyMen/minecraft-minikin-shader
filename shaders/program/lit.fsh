@@ -128,8 +128,15 @@ void main() {
 
    #ifdef HAS_SHADOWS
       // bright surfaces glare in direct light, so the gain drops as the texture
-      // approaches white
-      float lightBrightness = max(0.0, LIGHT_BRIGHTNESS - 0.5*pow3(albedoLuma));
+      // approaches white. the end has neither sun nor moon to tell apart, so its
+      // flash always takes the sun slider
+      #ifdef END_FLASH_SHADOWS
+         float directStrength = LIGHT_BRIGHTNESS;
+      #else
+         float directStrength = sunHeight > 0.01 ? LIGHT_BRIGHTNESS : MOON_LIGHT_BRIGHTNESS;
+      #endif
+
+      float lightBrightness = max(0.0, directStrength - 0.5*pow3(albedoLuma));
    #endif
 
    #ifdef ENABLE_SHADOWS

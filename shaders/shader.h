@@ -11,7 +11,11 @@
 // a define is only treated as an option when it carries a //[value list].
 // =============================================================================
 
+// the sun and the moon get one slider each. which one applies is decided by
+// sunHeight dropping below the horizon, the same test getLightColor uses to
+// pick its colour, so strength and colour can never disagree
 #define LIGHT_BRIGHTNESS 0.8 //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0 1.05 1.1 1.15 1.2 1.25 1.3 1.35 1.4 1.45 1.5 1.55 1.6 1.65 1.7 1.75 1.8 1.85 1.9 1.95 2.0]
+#define MOON_LIGHT_BRIGHTNESS 0.8 //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0 1.05 1.1 1.15 1.2 1.25 1.3 1.35 1.4 1.45 1.5 1.55 1.6 1.65 1.7 1.75 1.8 1.85 1.9 1.95 2.0]
 
 // the end has no sun, so its only directional light is the flash. this scales
 // that one contribution and nothing else: at 0 the flash still brightens the
@@ -55,7 +59,6 @@ const float sunPathRotation = -30.0; //[-90.0 -85.0 -80.0 -75.0 -70.0 -65.0 -60.
 #define CLOUD_SILVER_LINING 0.5     //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
 #define CLOUD_WEATHER_DARKNESS 0.15 //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
 
-#define WATER_WAVE_SIZE 1          //[0 1 2 3 4 5 6 7 8 9 10]
 #define WATER_WAVE_SPEED 2         //[0 1 2 3 4 5 6 7 8 9 10]
 #define WATER_BRIGHTNESS 0.5       //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
 #define WATER_SATURATION 0.8       //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
@@ -68,7 +71,6 @@ const float sunPathRotation = -30.0; //[-90.0 -85.0 -80.0 -75.0 -70.0 -65.0 -60.
 #define END_STARS_AMOUNT 128.0 //[128.0 256.0 512.0 1024.0 2048.0]
 #define END_STARS_OPACITY 0.2 //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
 
-#define FLAT_LIGHTING
 #define GLOWING_ORES
 #define SHADOW_ENTITY 1 //[-1 0 1]
 #define ENABLE_SKY
@@ -94,6 +96,12 @@ const float sunPathRotation = -30.0; //[-90.0 -85.0 -80.0 -75.0 -70.0 -65.0 -60.
 #if defined ENABLE_SHADOWS || defined END_FLASH_SHADOWS
    #define HAS_SHADOWS
 #endif
+
+// flat lighting is derived, never chosen: per-face shading only earns its keep
+// once a shadow explains it. without a shadow pass the faceting reads as
+// arbitrary bands, so a dimension with nothing to cast - the nether, or the
+// overworld with shadows off - draws every face at one brightness. lit.vsh
+// tests HAS_SHADOWS for this directly, there is no option left to disagree with
 
 // =============================================================================
 // 2. hidden tunables
@@ -141,6 +149,9 @@ const vec3  TORCH_CORE_COLOR  = vec3(1.0, 0.85, 0.7);
 #define BLOCK_REFLECTION_SCALE 0.7
 
 // water
+// wave reach was a menu entry; it is fixed now, because the only value anyone
+// kept was 1 and 0 would flatten the surface into a mirror
+#define WATER_WAVE_SIZE 1
 #define WATER_WAVE_REACH 20.0
 #define WATER_WAVE_REACH_BIAS 0.4
 #define WATER_STILL_GLINT_SCALE 0.1
@@ -227,8 +238,6 @@ const float INV_SHADOW_MAX_DIST_SQUARED = 1.0/SHADOW_MAX_DIST_SQUARED;
 #ifdef ENABLE_FOG
 #endif
 #ifdef ENABLE_SKY
-#endif
-#ifdef FLAT_LIGHTING
 #endif
 #ifdef SHADOW_ENTITY
 #endif

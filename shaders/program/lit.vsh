@@ -114,11 +114,12 @@ void main() {
    // the sun would light them from the side instead of from above
    bool isThin = mc_Entity.x == BLOCK_THIN_CROP || mc_Entity.x == BLOCK_THIN;
 
-   #ifndef FLAT_LIGHTING
+   #ifdef HAS_SHADOWS
       // vanilla's per-face shading, applied before the lightmap: east/west 0.6,
-      // north/south 0.8, up 1.0 and down 0.5. the step() below is the floor of
-      // that clamp, so a light source stays at full brightness whichever way it
-      // faces
+      // north/south 0.8, up 1.0 and down 0.5. only done where a shadow pass can
+      // justify the faceting; flat everywhere else. the step() below is the
+      // floor of that clamp, so a light source stays at full brightness
+      // whichever way it faces
       vec3 lightNormal = gl_NormalMatrix * gl_Normal;
 
       lightNormal = isThin ? vec3(0.0, 1.0, 0.0) : view2eye(lightNormal);
