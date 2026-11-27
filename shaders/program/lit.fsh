@@ -135,7 +135,22 @@ void main() {
       // disappears where the flash is blocked
       vec3 flashLight = getLightStrength(diffuse, lightUV.t, feetPos);
 
-      ambient.rgb += flashLight * lightBrightness * END_FLASH_LIGHT_COLOR * END_FLASH_LIGHT_GAIN;
+      ambient.rgb += flashLight * lightBrightness * END_FLASH_LIGHT_COLOR * END_FLASH_LIGHT_STRENGTH;
+   #endif
+
+   #ifdef THE_END
+      // the end is the only dimension whose fill light carries a hue: endTint
+      // leans violet and the lightmap turns violet as the flash charges. at the
+      // normal exposure that is the end's ambience, but tweakeroo's gamma
+      // override drives the brightness setting far past 1 (Iris forwards
+      // options.gamma unclamped), which floods the lightmap and leaves that hue
+      // as the only colour left in the frame. drop it to neutral once the
+      // override is on, so the end matches the other two dimensions. the ramp
+      // starts above 1.0, which the vanilla slider never reaches, so anyone
+      // playing without the override keeps the tint exactly as it is
+      float overBright = clamp(screenBrightness - 1.0, 0.0, 1.0);
+
+      ambient.rgb = mix(ambient.rgb, vec3(luma(ambient.rgb)), overBright);
    #endif
 
    ambient.rgb += getTorchColor(lightUV.s, ambient.rgb, feetPos);

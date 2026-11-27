@@ -6,12 +6,14 @@ profile.HIGH=高
 
 # 光影 - 左列：光照
 screen.SHADOWS_SCREEN=光影
-option.LIGHT_BRIGHTNESS=直射光亮度
+option.LIGHT_BRIGHTNESS=太阳直射光强度
 option.LIGHT_BRIGHTNESS.comment=作用：太阳与月亮的直射光强度；越大越亮
-option.FLAT_LIGHTING=平面光照
-option.FLAT_LIGHTING.comment=开启：各面亮度一致；关闭：按朝向产生明暗，与原版一致
 option.sunPathRotation=太阳轨道倾角
 option.sunPathRotation.comment=作用：日月轨道倾角；改动可能产生画面瑕疵
+option.END_FLASH_LIGHT_STRENGTH=末地闪光直射光强度
+option.END_FLASH_LIGHT_STRENGTH.comment=作用：末地闪光期间的直射光强度；0 时闪光不再补光、不再投影，但环境提亮照旧
+option.FLAT_LIGHTING=平面光照
+option.FLAT_LIGHTING.comment=开启：各面亮度一致；关闭：按朝向产生明暗，与原版一致
 
 # 光影 - 右列：阴影
 option.ENABLE_SHADOWS=启用阴影

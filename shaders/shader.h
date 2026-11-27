@@ -13,6 +13,12 @@
 
 #define LIGHT_BRIGHTNESS 0.8 //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0 1.05 1.1 1.15 1.2 1.25 1.3 1.35 1.4 1.45 1.5 1.55 1.6 1.65 1.7 1.75 1.8 1.85 1.9 1.95 2.0]
 
+// the end has no sun, so its only directional light is the flash. this scales
+// that one contribution and nothing else: at 0 the flash still brightens the
+// dimension through the lightmap, it just stops adding light and shadow of its
+// own. the overworld and the nether never read it
+#define END_FLASH_LIGHT_STRENGTH 0.2 //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0 1.05 1.1 1.15 1.2 1.25 1.3 1.35 1.4 1.45 1.5 1.55 1.6 1.65 1.7 1.75 1.8 1.85 1.9 1.95 2.0]
+
 #define ENABLE_FOG
 #define OVERWORLD_FOG_MAX_SLIDER 5 //[0 1 2 3 4 5 6 7 8 9 10]
 #define OVERWORLD_FOG_MIN_SLIDER 2 //[0 1 2 3 4 5 6 7 8 9 10]
@@ -138,10 +144,9 @@ const vec4  END_STAR_DECAY   = vec4(200.0, 500.0, 100.0, 100.0);
 #define END_AMBIENT_TILT 0.02
 #define END_SKY_TINT 0.9
 
-// the flash: near white with the same violet lean as the ambient tint, and dim
-// enough that the lightmap pulse vanilla already applies is not doubled
+// the flash: near white with the same violet lean as the ambient tint. its
+// strength is the END_FLASH_LIGHT_STRENGTH option above, not a constant here
 const vec3  END_FLASH_LIGHT_COLOR = vec3(1.0, 0.92, 1.0);
-#define END_FLASH_LIGHT_GAIN 0.5
 
 // =============================================================================
 // 3. structural constants

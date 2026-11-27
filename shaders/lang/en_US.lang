@@ -6,12 +6,14 @@ profile.HIGH=High
 
 # Light & shadows - left column: lighting
 screen.SHADOWS_SCREEN=Light & shadows
-option.LIGHT_BRIGHTNESS=Direct light brightness
+option.LIGHT_BRIGHTNESS=Sun direct light strength
 option.LIGHT_BRIGHTNESS.comment=Controls direct sun and moon light; higher is brighter
-option.FLAT_LIGHTING=Flat lighting
-option.FLAT_LIGHTING.comment=On: all faces lit equally; Off: shaded by orientation, like vanilla
 option.sunPathRotation=Sun path angle
 option.sunPathRotation.comment=Controls the sun and moon path angle; changes may cause artifacts
+option.END_FLASH_LIGHT_STRENGTH=End flash direct light strength
+option.END_FLASH_LIGHT_STRENGTH.comment=Controls the directional light of the End flash; at 0 it adds no light and casts no shadow, while the ambient pulse stays
+option.FLAT_LIGHTING=Flat lighting
+option.FLAT_LIGHTING.comment=On: all faces lit equally; Off: shaded by orientation, like vanilla
 
 # Light & shadows - right column: shadows
 option.ENABLE_SHADOWS=Enable shadows
