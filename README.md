@@ -5,7 +5,7 @@ Minikin is a fork of [Miniature Shader](https://github.com/mateuskreuch/minecraf
 ## Features
 
 - Lightweight and low overhead
-- Keeps the vanilla Minecraft look
+- Enhances the vanilla look
 - Pixelated shadows
 - Reflections on water and blocks
 - Dynamic hand light
@@ -15,12 +15,12 @@ Minikin is a fork of [Miniature Shader](https://github.com/mateuskreuch/minecraf
 
 ---
 
-Minikin 是基于 [Miniature Shader](https://github.com/mateuskreuch/minecraft-miniature-shader) 修改的分支。
+Minikin 是基于 [Miniature Shader](https://github.com/mateuskreuch/minecraft-miniature-shader) 的分支。
 
 ## 特点
 
 - 轻量低负载
-- 保留了MC原版的风格
+- 原版风格增强
 - 像素阴影
 - 水面以及方块上的反射效果
 - 手持动态光源
