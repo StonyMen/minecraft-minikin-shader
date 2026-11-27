@@ -3,8 +3,8 @@
 
 #include "/shader.h"
 
-// ambient light taken from the vanilla lightmap, plus a warm boost near sunrise
-// and sunset so the sky light does not read as flat grey
+// ambient light taken from the vanilla lightmap, plus a brightness boost while
+// the sun is up so daylight does not read as flat grey
 vec4 getAmbientColor(float skyLight, float sunHeight) {
    vec4 ambient = texture2D(lightmap, vec2(AMBIENT_UV.s, skyLight));
 
@@ -17,6 +17,9 @@ vec4 getAmbientColor(float skyLight, float sunHeight) {
 
       boost = max(0.0, boost);
 
+      // the boost fades out as the brightness setting rises: at full brightness
+      // the lightmap is already bright, and adding to it only washes the scene
+      // out
       ambient.rgb = mix(
          min(vec3(1.0), ambient.rgb + vec3(boost) * clamp(0.2*sunHeight, 0.0, 1.0)),
          ambient.rgb,

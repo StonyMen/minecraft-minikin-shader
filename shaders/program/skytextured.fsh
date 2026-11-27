@@ -19,6 +19,9 @@ void main() {
 
       albedo.rgb = mix(albedo.rgb, albedo.rgb * fogColor, END_SKY_TINT);
 
+      // the star field is a polar grid over the dome: slice picks the cell, so
+      // every cell gets its own streak direction, and invDist is how far the
+      // fragment sits from the cell centre
       float theta   = mod(atan(starPos.y, starPos.x), PI) - HALF_PI;
       float phi     = acos(starPos.z / length(starPos)) - HALF_PI;
       float slice   = ceil(atan(theta, phi) * END_STARS_AMOUNT);
@@ -29,7 +32,7 @@ void main() {
       slice *= offset;
 
       // per-channel trail decay (R,G,B,A): a bigger k gives shorter, sharper
-      // streaks
+      // streaks. dividing by invDist keeps the centre of a cell brightest
       vec4 stars = exp(fract(invDist + slice + time) * -END_STAR_DECAY) / invDist;
 
       gl_FragData[0] = albedo + clamp(stars, vec4(0.0), vec4(1.0)) * END_STARS_OPACITY;

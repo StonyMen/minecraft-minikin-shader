@@ -1,6 +1,11 @@
 #ifndef COMMON_SSR_GLSL
 #define COMMON_SSR_GLSL
 
+// screen space reflections, resolved in final.fsh: march the reflected ray in
+// view space, project each step to the screen, and stop at the first step that
+// lands behind the depth already in the buffer. everything it needs is a depth
+// and a colour, so it never has to know which pass produced them
+
 #include "/shader.h"
 #include "/common/math.glsl"
 #include "/common/transformations.glsl"
@@ -11,6 +16,8 @@ uniform sampler2D colortex6;
 uniform sampler2D colortex7;
 uniform sampler2D depthtex0;
 
+// past this depth difference the first hit is trusted as-is instead of being
+// bisected: the step was too coarse for a refinement to say anything useful
 #define SSR_BINARY_Z_CUTOFF 16.0
 
 // lit.fsh and translucent.fsh write this into colortex7.z for every fragment
@@ -32,9 +39,16 @@ vec4 getReflectionColor(float depth, vec3 normal, vec3 viewPos) {
    vec3 V = normalize(viewPos);
    vec3 R = normalize(reflect(V, normal));
 
+   // a ray pointing back at the camera leaves the screen immediately, so there
+   // is nothing to march through
    if (R.z >= -0.05) return vec4(0.0);
 
+   // fresnel: more reflection at grazing angles. under water the normal faces
+   // away from the viewer and this term runs past 1, which the mix() below then
+   // clamps - that is what makes an underwater surface read as a mirror
    float fresnel = 1.0 - dot(normal, -V);
+   // at a grazing angle the ray runs almost parallel to the surface, so the
+   // depth test needs a wider tolerance or it reports false hits
    float grazingEpsilon = rescale(1.0 - abs(dot(R, normal)), 0.95, 1.0);
    float invR = 1.0 / abs(R.z);
    float invFar = 1.0 / (2.0*far);

@@ -1,8 +1,16 @@
 #include "/shader.h"
 
+// the translucent stage: water, glass, ice, stained glass, slime and the other
+// see-through blocks. it runs before the composite pass, so it writes the same
+// reflection buffers lit.fsh writes and common/ssr.glsl traces them later
+
 attribute vec4 mc_Entity;
 
+// everything here is constant across a face or comes from a lightmap lookup, so
+// it is cheaper to interpolate than to recompute per fragment
 varying float fogMix;
+// 0-1, how much this surface reflects. water carries WATER_REFLECTIVITY, glass
+// GLASS_REFLECTIVITY, and the strength option is applied once in ssr.glsl
 varying float reflectivity;
 varying float waterTexStrength;
 varying vec2 lightUV;
@@ -39,14 +47,21 @@ void main() {
    fogMix = getFogMix(feetPos);
    gradientFogColor = getFogColor(fogMix, feetPos);
 
+   // vanilla puts the block's transparency in the vertex alpha. that value is
+   // folded into the light here and the alpha reset, because the fragment stage
+   // rebuilds the opacity from WATER_A so the setting always has the last word
    ambient.rgb *= color.a;
    color.a = 1.0;
 
    if (mc_Entity.x == BLOCK_WATER) {
+      // one random per block, not per fragment: the waves and the still-water
+      // glint have to stay attached to their block or they crawl when moving
       float posRandom = random(floor(feetPos.xz) + floor(cameraPosition.xz));
 
       #if WATER_WAVE_SIZE > 0
 
+         // only a horizontal surface gets the wave offset; the sides of a water
+         // block are vertical and tilting their normal breaks the reflections
          if (abs(normal.y) > 0.8) {
             normal = normalize(normal + getWaterWave(posRandom, feetPos));
          }

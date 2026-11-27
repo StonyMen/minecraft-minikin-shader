@@ -1,5 +1,11 @@
 #include "/shader.h"
 
+// final shading for every lit surface. the light is assembled first - lightmap,
+// then the directional light and its shadow, then the torch - and only then
+// multiplies the texture, fog last, which is the order vanilla shades in. the
+// reflection data is written to colortex6/7 on the way out instead of applied
+// here, because the trace needs the finished frame to sample
+
 flat varying float lightSourceLevel;
 varying float fogMix;
 varying float sunHeight;
@@ -76,6 +82,8 @@ void main() {
       return;
    }
 
+   // nothing of a fully fogged surface would survive, so skip the work and keep
+   // it out of the reflection buffers at the same time
    if (fogMix > 0.999) {
       discard;
    }
@@ -83,6 +91,8 @@ void main() {
    vec4 albedo = texture2D(gtexture, texUV);
    vec4 tint   = color;
 
+   // the terrain passes ambient occlusion in the vertex colour's alpha, so the
+   // alpha is not a transparency here and has to be taken out before tinting
    #ifdef GBUFFERS_TERRAIN
       float ambientOcclusion = tint.a;
       tint.a = 1.0;
@@ -96,6 +106,8 @@ void main() {
       ambient.rgb *= endTint;
    #endif
 
+   // a glowing ore gets a warm fill light of its own, scaled by how bright its
+   // texture is, so it reads as emitting rather than as painted bright
    #ifdef GLOWING_ORES
       ambient.rgb = mix(
          ambient.rgb,
@@ -106,14 +118,17 @@ void main() {
 
    albedo *= tint;
 
-   // render thunder
+   // the lightning bolt is drawn as a solid quad, so a low alpha is what turns
+   // it into a flash of light rather than a shape hanging in the sky
    albedo.a = entityId == ENTITY_LIGHTNING ? 0.15 : albedo.a;
-   // render entity color changes (e.g taking damage)
+   // damage tint and the like: a flat colour mixed over the texture
    albedo.rgb = mix(albedo.rgb, entityColor.rgb, entityColor.a);
 
    float albedoLuma = luma(albedo.rgb);
 
    #ifdef HAS_SHADOWS
+      // bright surfaces glare in direct light, so the gain drops as the texture
+      // approaches white
       float lightBrightness = max(0.0, LIGHT_BRIGHTNESS - 0.5*pow3(albedoLuma));
    #endif
 
@@ -121,9 +136,10 @@ void main() {
       // a colour, not a number: tinting and shadowing are the same operation
       vec3 lightStrength = getLightStrength(diffuse, lightUV.t, feetPos);
 
+      // a block that emits light is never fully in shadow
       lightStrength = max(lightStrength, SHADOW_AMBIENT_FLOOR*lightSourceLevel);
 
-      // raise g/b for bluer shadows, 1.0 for none
+      // fade the tint out as light arrives: 1.0 is untinted
       ambient.rgb *= mix(SHADOW_TINT, vec3(1.0), lightStrength);
       ambient.rgb *= SHADOW_AMBIENT_FLOOR + (lightBrightness * lightStrength) * lightColor;
    #endif
@@ -139,15 +155,11 @@ void main() {
    #endif
 
    #ifdef THE_END
-      // the end is the only dimension whose fill light carries a hue: endTint
-      // leans violet and the lightmap turns violet as the flash charges. at the
-      // normal exposure that is the end's ambience, but tweakeroo's gamma
-      // override drives the brightness setting far past 1 (Iris forwards
-      // options.gamma unclamped), which floods the lightmap and leaves that hue
-      // as the only colour left in the frame. drop it to neutral once the
-      // override is on, so the end matches the other two dimensions. the ramp
-      // starts above 1.0, which the vanilla slider never reaches, so anyone
-      // playing without the override keeps the tint exactly as it is
+      // tweakeroo's gamma override pushes screenBrightness far past 1 (iris
+      // forwards options.gamma unclamped), which floods the lightmap and leaves
+      // the end's violet tint as the only colour in the frame. desaturate once
+      // the override is on. the ramp starts above 1.0, which the vanilla slider
+      // cannot reach, so a normal session keeps the tint exactly as it is
       float overBright = clamp(screenBrightness - 1.0, 0.0, 1.0);
 
       ambient.rgb = mix(ambient.rgb, vec3(luma(ambient.rgb)), overBright);
@@ -159,6 +171,8 @@ void main() {
 
    albedo *= ambient;
 
+   // the nether's light is one flat red, so the surfaces that are dark or dull
+   // lose saturation: 0 keeps the colour, 1 is fully grey
    #if defined THE_NETHER && defined NETHER_COLOR_GRADING
       albedo.rgb = mix(
          vec3(luma(albedo.rgb)),
@@ -182,16 +196,23 @@ void main() {
 
    albedo.rgb = mix(albedo.rgb, gradientFogColor, fogMix);
 
+   // the digits are colortex indices: 0 is what the screen ends up showing, 6
+   // the encoded normal, 7 the reflection data. gl_FragData[i] fills them in
+   // that order
    /* DRAWBUFFERS:067 */
    gl_FragData[0] = albedo;
 
    #if BLOCK_REFLECTIONS > 0
+      // the normal is packed into 0-1 because color buffers cannot hold
+      // negatives. the flag in z lets common/ssr.glsl tell a surface this pass
+      // shaded from a texel nothing ever drew to
       float reflectivity = max(0.0, (albedoLuma - blockReflectivity.y) * blockReflectivity.x
                                     * BLOCK_REFLECTION_SCALE*BLOCK_REFLECTIONS);
 
       gl_FragData[1] = vec4(normal, 1.0);
       gl_FragData[2] = vec4(reflectivity, blockReflectivity.z, 0.5, 1.0);
    #else
+      // reflections off: the two buffers still have to exist for other passes
       gl_FragData[1] = vec4(vec3(0.0), 1.0);
       gl_FragData[2] = vec4(vec3(0.0), 1.0);
    #endif

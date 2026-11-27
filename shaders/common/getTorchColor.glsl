@@ -4,18 +4,26 @@
 #include "/shader.h"
 #include "/common/math.glsl"
 
+// the warm light a block light adds on top of the ambient, as a colour. the
+// result is added, not mixed, so a dark surface keeps its own shade
 vec3 getTorchColor(float torchLight, vec3 ambient, vec3 feetPos) {
-   // clamp: Tweakeroo gamma can push screenBrightness > 1, which would overdrive the mixes below
+   // clamp: tweakeroo's gamma override can push screenBrightness past 1, which
+   // would overdrive the two mixes below
    float brightness = clamp(screenBrightness, 0.0, 1.0);
 
    float strength = rescale(torchLight, TORCH_UV_SCALE.x, TORCH_UV_SCALE.y);
 
    #if HAND_DYNAMIC_LIGHTING >= 0
 
+      // the held light has to look like a placed light of the same level, so it
+      // uses vanilla's falloff constant rather than a radius in blocks
       strength = max(strength, rescale(float(heldBlockLightValue) - SQRT_2 * length(feetPos), 0.0, 15.0));
 
    #endif
 
+   // the falloff curve follows the brightness setting and the light at the eye:
+   // a dark cave gets a hard edge so the torch stays a torch, a lit surface gets
+   // a smooth ramp so it does not band
    strength = mix(strength*strength, smoothe(strength), brightness);
    strength = mix(strength*strength, strength, max(1.0 - brightness, eyeBrightnessSmooth.y/240.0));
 

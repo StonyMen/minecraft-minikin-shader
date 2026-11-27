@@ -41,15 +41,21 @@ float getFogMix(vec3 feetPos) {
    #if defined GBUFFERS_SKYBASIC
       return 0.0;
    #elif defined GBUFFERS_CLOUDS
+      // the cloud layer sits beyond the far plane once the camera is low enough,
+      // so it fades with distance instead of clipping against it
       return clamp((length(feetPos) - far) * (near * 0.01), 0.0, 1.0);
    #else
       #ifdef OVERWORLD
+         // worldTime folded to 0-1 over one day, then turned into a distance
+         // from sunset. a larger value starts the fog farther out, so the air is
+         // clear at noon and closes in after dark
          float x = worldTime * NORMALIZE_TIME;
 
          x = clamp(25.0*(x < MIDNIGHT ? SUNSET - x : x - SUNRISE) + 0.3,
                   OVERWORLD_FOG_MIN,
                   OVERWORLD_FOG_MAX);
 
+         // rain pulls the fog in whatever the time is
          x = min(x, 1.0 - rainStrength);
       #else
          float x = 1.0;

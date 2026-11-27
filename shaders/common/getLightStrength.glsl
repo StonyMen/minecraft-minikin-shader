@@ -18,9 +18,13 @@ vec3 getLightStrength(float diffuse, float skyLight, vec3 feetPos) {
    diffuse *= rescale(skyLight, 0.3137, 0.6235);
 
    #ifdef GBUFFERS_HAND
+      // the hand is not in the shadow map, and testing it against the map would
+      // shadow it with whatever block the player is standing behind
       return vec3(0.5*diffuse);
    #endif
 
+   // SHADOW_PIXEL snaps the lookup position to a grid, which trades resolution
+   // for a deliberate blocky shadow; 0 keeps the lookup smooth
    #if SHADOW_PIXEL > 0
       vec3 pos = world2feet(bandify(feet2world(feetPos), SHADOW_PIXEL));
    #else

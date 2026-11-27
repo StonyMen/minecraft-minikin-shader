@@ -43,7 +43,6 @@ def sources() -> list[Path]:
 
 INCLUDE_RE = re.compile(r'#include\s+"/([^"]+)"')
 COND_OPEN_RE = re.compile(r"#\s*(?:if|ifdef|ifndef)\b")
-COND_ELSE_RE = re.compile(r"#\s*(?:else|elif)\b")
 COND_CLOSE_RE = re.compile(r"#\s*endif\b")
 
 
@@ -56,6 +55,8 @@ def check_includes() -> None:
 
 
 def check_conditionals() -> None:
+    # shaders.properties is preprocessed by iris with the same directives, so a
+    # stray #endif there breaks the pack just like one in a shader
     for path in sources() + [SHADERS / "shaders.properties"]:
         depth = 0
         for number, line in enumerate(text(path).splitlines(), 1):
@@ -214,6 +215,10 @@ def check_ids() -> None:
     if entries != count:
         errors.append(f"blockReflectivity.glsl: {entries} entries, expected {count}")
 
+    # numeric block ids must not leak into the shader sources: they belong in
+    # block.properties and arrive as a name from common/ids.glsl. 20000 is in the
+    # pattern because the reflectivity base is written out in ids.glsl, and the
+    # lookbehind stops a match in the middle of a longer number
     id_pattern = re.compile(r"(?<![\w.])(1\d{4}|20000)\.0")
     for path in sources():
         if path.name in {"ids.glsl"}:

@@ -1,10 +1,9 @@
 #ifndef COMMON_UNIFORMS_GLSL
 #define COMMON_UNIFORMS_GLSL
 
-// every built-in this pack reads, declared once. keep this the only place that
-// declares a uniform: duplicate declarations spread over includes work until
-// someone reorders an include, then fail with an error that points at the
-// wrong file.
+// every built-in this pack reads, declared in one place. keep it that way:
+// duplicates spread over the includes work until someone reorders an include,
+// then fail with an error pointing at the wrong file
 
 // transforms
 uniform mat4 gbufferModelView;

@@ -1,5 +1,9 @@
 #include "/shader.h"
 
+// the last pass before the screen. reflections are resolved here and not in the
+// gbuffer because the trace samples colortex0, the finished frame, and a gbuffer
+// program cannot read the buffer it is drawing into
+
 #include "/common/math.glsl"
 #include "/common/transformations.glsl"
 #include "/common/ssr.glsl"

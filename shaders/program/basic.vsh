@@ -1,3 +1,4 @@
+// the untinted path, see basic.fsh
 varying vec2 lightUV;
 varying vec2 texUV;
 varying vec4 color;

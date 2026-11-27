@@ -1,19 +1,30 @@
 #include "/shader.h"
 
+// the shared gbuffer stage: terrain, entities, block entities and the hand all
+// run this. everything that has to be recomputed per fragment is left to
+// lit.fsh; the vertex stage only carries what is constant or cheap
+
 attribute vec4 mc_Entity;
 
 #ifdef IRIS_FEATURE_BLOCK_EMISSION_ATTRIBUTE
    attribute vec4 at_midBlock;
 #endif
 
+// 0-1, how much this surface is a light source itself: 1 for lava, fire and
+// torches, or whatever light level iris reports for modded blocks
 flat varying float lightSourceLevel;
 varying float fogMix;
 varying float sunHeight;
 varying vec2 lightUV;
 varying vec2 texUV;
+// player feet, world oriented: y is height, and its length is the distance
+// the fog and the shadow fade both measure
 varying vec3 feetPos;
 varying vec3 gradientFogColor;
 
+// the terrain vertex colour carries per-vertex ambient occlusion in its alpha,
+// which varies across a face, so it cannot be flat. every other gbuffer has one
+// colour per draw and interpolating it would only cost precision
 #ifdef GBUFFERS_TERRAIN
    varying vec4 color;
 #else
@@ -56,6 +67,10 @@ void main() {
    color     = gl_Color;
    texUV     = (gl_TextureMatrix[0] * gl_MultiTexCoord0).st;
    lightUV   = (gl_TextureMatrix[1] * gl_MultiTexCoord1).st;
+   // the attribute already carries the block id from block.properties and the
+   // light level from entity.properties, so one flat float separates "emits
+   // light" from everything else. at_midBlock.w is iris' emission attribute and
+   // is newer than the id list, hence the max()
    lightSourceLevel = float(mc_Entity.x == BLOCK_LAVA || mc_Entity.x == BLOCK_FIRE
                          || mc_Entity.x == BLOCK_SOUL_FIRE || mc_Entity.x == BLOCK_TORCH
                          || mc_Entity.x == BLOCK_SOUL_TORCH || mc_Entity.x == BLOCK_REDSTONE_TORCH
@@ -75,12 +90,18 @@ void main() {
    #if BLOCK_REFLECTIONS > 0
       normal = encodeNormal(gl_Normal);
 
+      // block.<20000 + n> is table entry n. anything without an entry has an id
+      // below the base and clamps to index 0, which is the "no reflection"
+      // default, so the lookup never needs its own bounds check here
       int reflectivityIndex = int(clamp(mc_Entity.x - REFLECTIVITY_INDEX_BASE,
                                         0.0, float(REFLECTIVITY_COUNT - 1)));
 
       blockReflectivity = BLOCK_REFLECTIVITY[reflectivityIndex];
    #endif
 
+   // vanilla shades lava by its own falloff; this only pulls the near-black
+   // parts of the texture up towards the lava colour so it does not read as
+   // burnt rock against a bright background
    if (mc_Entity.x == BLOCK_LAVA) {
       color.rgb = mix(vec3(0.8, 0.5, 0.3), vec3(1.0), rescale(color.rgb, vec3(0.54), vec3(0.9)));
    }
@@ -89,9 +110,15 @@ void main() {
       isOre = float(mc_Entity.x == BLOCK_GLOWING);
    #endif
 
+   // crops and plants are drawn as crossed quads with a side-facing normal, so
+   // the sun would light them from the side instead of from above
    bool isThin = mc_Entity.x == BLOCK_THIN_CROP || mc_Entity.x == BLOCK_THIN;
 
    #ifndef FLAT_LIGHTING
+      // vanilla's per-face shading, applied before the lightmap: east/west 0.6,
+      // north/south 0.8, up 1.0 and down 0.5. the step() below is the floor of
+      // that clamp, so a light source stays at full brightness whichever way it
+      // faces
       vec3 lightNormal = gl_NormalMatrix * gl_Normal;
 
       lightNormal = isThin ? vec3(0.0, 1.0, 0.0) : view2eye(lightNormal);
@@ -104,6 +131,7 @@ void main() {
 
    feetPos = view2feet(getViewPosition());
    fogMix = getFogMix(feetPos);
+   // a light source stays legible through fog, so its own fog is pulled back
    fogMix = mix(fogMix, fogMix*fogMix, lightSourceLevel);
    gradientFogColor = getFogColor(fogMix, feetPos);
 
@@ -123,6 +151,8 @@ void main() {
 
          lightColor = END_FLASH_LIGHT_COLOR;
       #else
+         // sun or moon: two colours and one 0-1 amount, both computed here
+         // because they are constant across the face
          float skyLight = clamp(lightUV.t, 0.0, 1.0);
 
          diffuse = getDiffuse(sunHeight, skyLight, isThin, fogMix);

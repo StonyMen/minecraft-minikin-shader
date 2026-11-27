@@ -111,11 +111,18 @@ const float sunPathRotation = -30.0; //[-90.0 -85.0 -80.0 -75.0 -70.0 -65.0 -60.
 
 // surface lighting
 const vec3  MOON_LIGHT_COLOR        = vec3(0.1, 0.15, 0.3);
+// shadow colour: g and b above 1, so anything lit only by the sky leans blue
 const vec3  SHADOW_TINT             = vec3(1.0, 1.06666, 1.2);
+// the fraction of the light a fully shadowed surface keeps, so a shadow never
+// goes black
 #define SHADOW_AMBIENT_FLOOR 0.75
+// how much light passes through a translucent caster (glass, water, ice)
 #define TRANSLUCENT_SHADOW_TRANSMIT 0.55
 #define DIFFUSE_UNDERWATER 0.5
 #define DIFFUSE_THIN 0.75
+// at or above this lightSourceLevel the per-face shading is skipped and the
+// surface draws at full brightness, so lava and torches do not go dark on their
+// unlit sides
 #define EMISSIVE_LIGHT_THRESHOLD 0.933
 
 // torches
@@ -126,13 +133,11 @@ const vec3  TORCH_CORE_COLOR  = vec3(1.0, 0.85, 0.7);
 
 // reflections
 //
-// the water starts from a reflectivity of 0.99, so WATER_REFLECTION_SCALE only
-// has to bring one slider unit down to a tenth of that. a block starts from its
-// own baked gain, which tops out near 0.15 for a typical reflective block (the
-// table in blockReflectivity.glsl is deliberately conservative on darker
-// blocks), so its scale has to be several times larger for the same slider
-// number to mean the same thing. at 5 a typical block lands where the water
-// does, at a bit under half
+// the water starts from a reflectivity of 0.99, so its scale only has to bring
+// one slider unit down to a tenth of that. a block starts from its own baked
+// gain, which tops out near 0.15 for a typical reflective block, so its scale
+// has to be several times larger for the same number to mean the same thing.
+// change one of these and check the other: they are a pair, not two knobs
 #define BLOCK_REFLECTION_SCALE 0.7
 
 // water
@@ -149,10 +154,13 @@ const vec3  CLOUD_MOON_COLOR   = vec3(0.52, 0.70, 1.0);
 #define CLOUD_WARMTH_GAIN 0.6
 #define CLOUD_WARMTH_HEIGHT 0.22
 #define CLOUD_RIM_SHARPNESS 8.0
+// one cloud texel in uv: the cloud texture is 256 wide, so 1/256. cloudEdge in
+// clouds.fsh steps one of these to look for a neighbour that is empty
 #define CLOUD_TEXEL 0.00390625
 
 // the end
 const vec3  END_AMBIENT_TINT = vec3(0.83, 0.7, 1.0);
+// trail decay per channel (r,g,b,a); a bigger value gives a shorter streak
 const vec4  END_STAR_DECAY   = vec4(200.0, 500.0, 100.0, 100.0);
 #define END_AMBIENT_TILT 0.02
 #define END_SKY_TINT 0.9
@@ -169,10 +177,16 @@ const vec3  END_FLASH_LIGHT_COLOR = vec3(1.0, 0.92, 1.0);
 #define CLOUD_THICKNESS 4.0
 #define END_STARS_FLOOR 256.0
 
+// below this a surface is not worth tracing; ssr.glsl also uses it to skip the
+// reflection resolve entirely, so a block with no entry costs nothing
 #define MIN_REFLECTIVITY 0.01
+// water's own reflectivity. ssr.glsl compares against it to tell water from the
+// other translucent surfaces, so it is an identity as much as a strength
 #define WATER_REFLECTIVITY 0.99
 #define GLASS_REFLECTIVITY 0.3
 
+// far enough out that anything using it is drawn last, no matter the render
+// distance: the sky plane, and the fog length it is sampled with
 #define FAR_AWAY 9999999999.0
 
 #define HALF_PI 1.570796326
@@ -182,6 +196,7 @@ const vec3  END_FLASH_LIGHT_COLOR = vec3(1.0, 0.92, 1.0);
 #define MIDNIGHT 0.75 // 18000
 #define SUNRISE 0.9675 // 23220
 
+// worldTime arrives in ticks and one day is 24000 of them
 const float NORMALIZE_TIME = 1.0/24000.0;
 
 // the two fog sliders are independent, so the order has to be repaired rather
@@ -192,9 +207,13 @@ const float OVERWORLD_FOG_SLIDER_B = 1.0 - 0.1*OVERWORLD_FOG_MIN_SLIDER;
 const float OVERWORLD_FOG_MIN = min(OVERWORLD_FOG_SLIDER_A, OVERWORLD_FOG_SLIDER_B);
 const float OVERWORLD_FOG_MAX = max(OVERWORLD_FOG_SLIDER_A, OVERWORLD_FOG_SLIDER_B);
 
+// the lightmap is block light on x and sky light on y. AMBIENT_UV.x is the
+// column getAmbientColor reads the sky-only ambient from; TORCH_UV_SCALE is the
+// span of that x axis getTorchColor rescales the torch brightness against
 const vec2 AMBIENT_UV = vec2(8.0/255.0, 247.0/255.0);
 const vec2 TORCH_UV_SCALE = vec2(8.0/255.0, 231.0/255.0);
 
+// squared, so the shadow distance test in getLightStrength needs no sqrt
 const float SHADOW_MAX_DIST_SQUARED = shadowDistance * shadowDistance;
 const float INV_SHADOW_MAX_DIST_SQUARED = 1.0/SHADOW_MAX_DIST_SQUARED;
 

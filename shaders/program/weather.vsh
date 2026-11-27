@@ -1,3 +1,4 @@
+// rain and snow: texture and vertex colour only, nothing is lit
 varying vec2 texUV;
 varying vec4 color;
 
