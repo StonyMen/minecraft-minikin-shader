@@ -93,8 +93,8 @@ void main() {
       int reflectivityIndex = int(clamp(mc_Entity.x - REFLECTIVITY_INDEX_BASE,
                                         0.0, float(REFLECTIVITY_COUNT - 1)));
 
-      blockReflectivity = mc_Entity.x == BLOCK_AMETHYST
-                        ? AMETHYST_REFLECTIVITY
+      blockReflectivity = mc_Entity.x == BLOCK_CRYSTAL
+                        ? CRYSTAL_REFLECTIVITY
                         : BLOCK_REFLECTIVITY[reflectivityIndex];
    #endif
 
@@ -106,7 +106,7 @@ void main() {
    }
 
    #ifdef GLOWING_ORES
-      isOre = float(mc_Entity.x == BLOCK_GLOWING || mc_Entity.x == BLOCK_AMETHYST);
+      isOre = float(mc_Entity.x == BLOCK_GLOWING || mc_Entity.x == BLOCK_CRYSTAL);
    #endif
 
    // crops and plants are drawn as crossed quads with a side-facing normal, so

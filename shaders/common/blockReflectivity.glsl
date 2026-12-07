@@ -29,11 +29,11 @@ const vec3 BLOCK_REFLECTIVITY[REFLECTIVITY_COUNT] = vec3[REFLECTIVITY_COUNT](
    vec3(0.50, 0.60, 0.05)  // slime and honey
 );
 
-// amethyst is the one surface that has to glow and reflect at the same time, and
-// an id can only be one of the two, so it reaches this stage through its own
-// behaviour id instead of a table row. the numbers mean the same as in the table:
-// the crystal faces are cut flat, so the highlight stays sharp, and the gate sits
-// low enough that the dark facet edges still reflect
-const vec3 AMETHYST_REFLECTIVITY = vec3(0.60, 0.10, 0.05);
+// amethyst and the ice crystal are the surfaces that have to glow and reflect at
+// the same time, and an id can only be one of the two, so they reach this stage
+// through their own behaviour id instead of a table row. the numbers mean the same
+// as in the table: the crystal faces are cut flat, so the highlight stays sharp,
+// and the gate sits low enough that the dark facet edges still reflect
+const vec3 CRYSTAL_REFLECTIVITY = vec3(0.60, 0.10, 0.05);
 
 #endif

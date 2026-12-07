@@ -8,9 +8,9 @@
 // block.properties: block.<id>
 #define BLOCK_WATER 10001.0
 #define BLOCK_GLOWING 10002.0
-// the one block that both glows and reflects: one id can only mean one thing, so
-// this behaviour id stands for "glowing, with the reflectivity below"
-#define BLOCK_AMETHYST 10003.0
+// the blocks that both glow and reflect: one id can only mean one thing, so this
+// behaviour id stands for "glowing, with the reflectivity below"
+#define BLOCK_CRYSTAL 10003.0
 #define BLOCK_THIN 10004.0
 #define BLOCK_LAVA 10005.0
 #define BLOCK_FIRE 10006.0
