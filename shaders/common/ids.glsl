@@ -8,6 +8,9 @@
 // block.properties: block.<id>
 #define BLOCK_WATER 10008.0
 #define BLOCK_GLOWING 10014.0
+// the one block that both glows and reflects: one id can only mean one thing, so
+// this behaviour id stands for "glowing, with the reflectivity below"
+#define BLOCK_AMETHYST 10020.0
 #define BLOCK_THIN 10059.0
 #define BLOCK_LAVA 10068.0
 #define BLOCK_FIRE 10072.0
@@ -19,6 +22,6 @@
 
 // common/blockReflectivity.glsl: block.<20000 + index>
 #define REFLECTIVITY_INDEX_BASE 20000.0
-#define REFLECTIVITY_COUNT 20
+#define REFLECTIVITY_COUNT 15
 
 #endif

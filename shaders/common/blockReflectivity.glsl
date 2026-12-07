@@ -10,26 +10,28 @@
 // the table must hold exactly REFLECTIVITY_COUNT entries; tools/check.py fails
 // if the two sides disagree
 const vec3 BLOCK_REFLECTIVITY[REFLECTIVITY_COUNT] = vec3[REFLECTIVITY_COUNT](
-   vec3(0.0),              // default
-   vec3(0.60, 0.05, 0.07), // cauldron and anvil
-   vec3(0.60, 0.10, 0.11), // deepslate bricks
-   vec3(0.40, 0.15, 0.15), // polished tuff
-   vec3(0.80, 0.35, 0.11), // stone bricks
-   vec3(0.70, 0.05, 0.15), // polished blackstone and blackstone bricks
-   vec3(0.70, 0.10, 0.07), // polished deepslate
-   vec3(0.65, 0.30, 0.07), // waxed copper blocks
-   vec3(0.65, 0.30, 0.07), // copper blocks
-   vec3(0.50, 0.35, 0.07), // cobblestone
-   vec3(0.60, 0.20, 0.07), // polished granite
-   vec3(0.60, 0.20, 0.07), // polished andesite
-   vec3(0.60, 0.45, 0.07), // polished diorite
-   vec3(1.00, 0.35, 0.12), // iron bars
-   vec3(0.70, 0.50, 0.07), // blue ice
-   vec3(0.60, 0.40, 0.07), // packed ice
-   vec3(0.20, 0.00, 0.04), // metal storage blocks
-   vec3(0.10, 0.00, 0.05), // quartz blocks
-   vec3(0.65, 0.30, 0.07), // copper grates, doors, trapdoors and bulbs
-   vec3(0.65, 0.30, 0.07)  // copper chains and lanterns
+   vec3(0.0),              // default, no row
+   vec3(0.70, 0.08, 0.06), // iron
+   vec3(0.70, 0.10, 0.05), // copper, unoxidised
+   vec3(0.62, 0.12, 0.07), // copper, exposed
+   vec3(0.54, 0.14, 0.10), // copper, weathered
+   vec3(0.46, 0.16, 0.13), // copper, oxidised
+   vec3(0.80, 0.05, 0.04), // gold
+   vec3(0.55, 0.04, 0.06), // netherite
+   vec3(0.55, 0.10, 0.12), // rock
+   vec3(0.55, 0.10, 0.06), // resin
+   vec3(0.10, 0.00, 0.05), // quartz
+   vec3(0.30, 0.05, 0.03), // gems
+   vec3(0.18, 0.30, 0.02), // glass
+   vec3(0.70, 0.45, 0.06), // ice
+   vec3(0.35, 0.20, 0.02)  // slime and honey
 );
+
+// amethyst is the one surface that has to glow and reflect at the same time, and
+// an id can only be one of the two, so it reaches this stage through its own
+// behaviour id instead of a table row. the numbers mean the same as in the table:
+// the crystal faces are cut flat, so the highlight stays sharp, and the gate sits
+// low enough that the dark facet edges still reflect
+const vec3 AMETHYST_REFLECTIVITY = vec3(0.60, 0.10, 0.05);
 
 #endif

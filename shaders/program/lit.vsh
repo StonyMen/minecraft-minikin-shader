@@ -93,7 +93,9 @@ void main() {
       int reflectivityIndex = int(clamp(mc_Entity.x - REFLECTIVITY_INDEX_BASE,
                                         0.0, float(REFLECTIVITY_COUNT - 1)));
 
-      blockReflectivity = BLOCK_REFLECTIVITY[reflectivityIndex];
+      blockReflectivity = mc_Entity.x == BLOCK_AMETHYST
+                        ? AMETHYST_REFLECTIVITY
+                        : BLOCK_REFLECTIVITY[reflectivityIndex];
    #endif
 
    // vanilla shades lava by its own falloff; this only pulls the near-black
@@ -104,7 +106,7 @@ void main() {
    }
 
    #ifdef GLOWING_ORES
-      isOre = float(mc_Entity.x == BLOCK_GLOWING);
+      isOre = float(mc_Entity.x == BLOCK_GLOWING || mc_Entity.x == BLOCK_AMETHYST);
    #endif
 
    // crops and plants are drawn as crossed quads with a side-facing normal, so

@@ -211,8 +211,10 @@ def check_ids() -> None:
             f"(highest valid id is {base + count - 1})"
         )
 
+    # count only the entries of the initialiser, so a standalone const vec3
+    # elsewhere in the same file is not mistaken for a table row
     table = text(SHADERS / "common" / "blockReflectivity.glsl")
-    body = table.split("vec3[", 1)[-1]
+    body = table.split("const vec3 BLOCK_REFLECTIVITY[", 1)[-1].split(");", 1)[0]
     entries = len(re.findall(r"vec3\(", body))
     if entries != count:
         errors.append(f"blockReflectivity.glsl: {entries} entries, expected {count}")
@@ -230,6 +232,35 @@ def check_ids() -> None:
                 continue
             if id_pattern.search(line):
                 errors.append(f"{rel(path)}:{number}: raw block id, use a name from common/ids.glsl")
+
+
+def varying_names(path: Path) -> set[str]:
+    pattern = re.compile(r"^\s*(?:flat\s+)?varying\s+\w+\s+(\w+)\s*;")
+    found = set()
+    for line in text(path).splitlines():
+        match = pattern.match(line)
+        if match:
+            found.add(match.group(1))
+    return found
+
+
+def check_varyings() -> None:
+    # a varying has to be declared on both sides. the fragment stage reads it as
+    # an input with no source of its own, so a name declared only in the vertex
+    # shader still compiles there and then fails at load with "undefined variable"
+    for vsh in sorted((SHADERS / "program").glob("*.vsh")):
+        fsh = vsh.with_suffix(".fsh")
+        if not fsh.exists():
+            continue
+        vertex = varying_names(vsh)
+        fragment = varying_names(fsh)
+        code = "\n".join(line for line in text(fsh).splitlines()
+                         if not line.strip().startswith("//"))
+        for name in sorted(vertex - fragment):
+            if re.search(r"\b%s\b" % name, code):
+                errors.append(f"{rel(fsh)}: varying '{name}' is used but not declared")
+        for name in sorted(fragment - vertex):
+            errors.append(f"{rel(vsh)}: varying '{name}' is declared in the fragment stage only")
 
 
 def check_format() -> None:
@@ -254,6 +285,7 @@ def main() -> int:
     check_options()
     check_screens()
     check_ids()
+    check_varyings()
     check_format()
 
     for message in errors:

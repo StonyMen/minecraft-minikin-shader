@@ -9,9 +9,16 @@ attribute vec4 mc_Entity;
 // everything here is constant across a face or comes from a lightmap lookup, so
 // it is cheaper to interpolate than to recompute per fragment
 varying float fogMix;
-// 0-1, how much this surface reflects. water carries WATER_REFLECTIVITY, glass
-// GLASS_REFLECTIVITY, and the strength option is applied once in ssr.glsl
+// 0-1, how much this surface reflects. water carries WATER_REFLECTIVITY, every
+// other surface starts at 0 and, if it has a row in the table, is recomputed
+// from the texture in the fragment stage. the strength option is applied once
+// in ssr.glsl
 varying float reflectivity;
+// the table row this surface belongs to, if any. glass and ice are tuned in the
+// same table as the opaque blocks, so the class means the same thing on both
+// sides of the pipeline
+varying vec3 reflParams;
+varying float reflEntry;
 varying float waterTexStrength;
 varying vec2 lightUV;
 varying vec2 texUV;
@@ -29,6 +36,7 @@ varying vec4 color;
 #include "/common/getViewPosition.glsl"
 #include "/common/getWaterTextureStrength.glsl"
 #include "/common/getWaterWave.glsl"
+#include "/common/blockReflectivity.glsl"
 
 void main() {
    gl_Position = ftransform();
@@ -40,8 +48,16 @@ void main() {
    lightUV          = (gl_TextureMatrix[1] * gl_MultiTexCoord1).st;
    normal           = gl_Normal;
    ambient          = getAmbientColor(lightUV.t, sunHeight);
-   reflectivity     = GLASS_REFLECTIVITY;
+   reflectivity     = 0.0;
    waterTexStrength = 0.0;
+
+   // a surface with a row takes its strength from the fragment stage, where the
+   // texture luma is available. one without a row keeps 0, so the table is the
+   // only place a translucent surface can get a reflection from
+   float tableOffset = mc_Entity.x - REFLECTIVITY_INDEX_BASE;
+   bool inTable = tableOffset >= 1.0 && tableOffset <= float(REFLECTIVITY_COUNT - 1);
+   reflEntry = inTable ? 1.0 : 0.0;
+   reflParams = inTable ? BLOCK_REFLECTIVITY[int(tableOffset)] : vec3(0.0);
 
    feetPos = view2feet(getViewPosition());
    fogMix = getFogMix(feetPos);

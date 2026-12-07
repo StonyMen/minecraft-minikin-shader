@@ -203,7 +203,6 @@ const vec3  END_FLASH_LIGHT_COLOR = vec3(1.0, 0.92, 1.0);
 // water's own reflectivity. ssr.glsl compares against it to tell water from the
 // other translucent surfaces, so it is an identity as much as a strength
 #define WATER_REFLECTIVITY 0.99
-#define GLASS_REFLECTIVITY 0.3
 
 // far enough out that anything using it is drawn last, no matter the render
 // distance: the sky plane, and the fog length it is sampled with
