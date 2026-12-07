@@ -30,6 +30,7 @@ option.SHADOW_PIXEL=Shadow pixel grid
 screen.REFLECTIONS_SCREEN=Reflections
 option.WATER_REFLECTION_STRENGTH=Water reflection strength
 option.BLOCK_REFLECTIONS=Block reflection strength
+option.UNDERWATER_REFLECTION_MULT=Underwater reflection multiplier
 option.SSR_STEP_SIZE=Reflection ray step size
 option.SSR_MAX_STEPS=Reflection ray steps
 option.SSR_BINARY_STEPS=Reflection hit refinement steps

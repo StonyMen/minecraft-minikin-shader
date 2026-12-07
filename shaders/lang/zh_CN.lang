@@ -30,6 +30,7 @@ option.SHADOW_PIXEL=阴影像素化网格密度
 screen.REFLECTIONS_SCREEN=反射
 option.WATER_REFLECTION_STRENGTH=水面反射强度
 option.BLOCK_REFLECTIONS=方块反射强度
+option.UNDERWATER_REFLECTION_MULT=水下反射乘数
 option.SSR_STEP_SIZE=反射光线步长系数
 option.SSR_MAX_STEPS=反射光线最大步进次数
 option.SSR_BINARY_STEPS=反射命中二分细化次数

@@ -142,8 +142,15 @@ vec3 applyReflections(vec3 color, vec2 uv) {
       reflectionStrength *= WATER_REFLECTION_SCALE*WATER_REFLECTION_STRENGTH;
    }
 
-   // looking up at the surface from below, there is nothing to reflect
-   if ((isEyeInWater == 0 || feetPos.y <= 0.0) && reflectionStrength > 0.0) {
+   // the trace runs under water too, only weaker: from below the ray spends its
+   // whole length inside the water volume, so the hit it finds is another part of
+   // the same murk rather than a clean surface, and at full strength that reads as
+   // a mirror pasted over the scene
+   if (isEyeInWater > 0) {
+      reflectionStrength *= UNDERWATER_REFLECTION_MULT;
+   }
+
+   if (reflectionStrength > MIN_REFLECTIVITY) {
       vec4 reflectionColor = getReflectionColor(depth, normal, viewPos);
 
       return mix(color, reflectionColor.rgb,
