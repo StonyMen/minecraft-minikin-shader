@@ -72,10 +72,7 @@ void main() {
    // light" from everything else. at_midBlock.w is iris' emission attribute and
    // is newer than the id list, hence the max()
    lightSourceLevel = float(mc_Entity.x == BLOCK_LAVA || mc_Entity.x == BLOCK_FIRE
-                         || mc_Entity.x == BLOCK_SOUL_FIRE || mc_Entity.x == BLOCK_TORCH
-                         || mc_Entity.x == BLOCK_SOUL_TORCH || mc_Entity.x == BLOCK_REDSTONE_TORCH
-                         || mc_Entity.x == BLOCK_CAMPFIRE || mc_Entity.x == BLOCK_SOUL_CAMPFIRE
-                         || mc_Entity.x == BLOCK_COPPER_TORCH);
+                         || mc_Entity.x == BLOCK_TORCH || mc_Entity.x == BLOCK_CAMPFIRE);
 
    #ifdef IRIS_FEATURE_BLOCK_EMISSION_ATTRIBUTE
       lightSourceLevel = max(lightSourceLevel, at_midBlock.w < 16.0 ? at_midBlock.w / 15.0 : 0.0);
@@ -112,7 +109,7 @@ void main() {
 
    // crops and plants are drawn as crossed quads with a side-facing normal, so
    // the sun would light them from the side instead of from above
-   bool isThin = mc_Entity.x == BLOCK_THIN_CROP || mc_Entity.x == BLOCK_THIN;
+   bool isThin = mc_Entity.x == BLOCK_THIN;
 
    #ifdef HAS_SHADOWS
       // vanilla's per-face shading, applied before the lightmap: east/west 0.6,

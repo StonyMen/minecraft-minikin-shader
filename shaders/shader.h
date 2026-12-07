@@ -1,9 +1,10 @@
 #ifndef SHADER_H
 #define SHADER_H
 
-// target versions: minecraft 1.20.1 and later, on iris. anything that leans on
-// a newer block id, a newer iris uniform or a newer attribute is wrapped in a
-// MC_VERSION test, so the oldest target loads without naming what it lacks
+// target versions: minecraft 1.20.1 and later, on iris. a newer block name is
+// written bare, because iris skips a name it cannot resolve and keeps the rest of
+// the row. a newer iris uniform, attribute or directive is not, so those keep an
+// MC_VERSION test
 
 // =============================================================================
 // 1. player options
