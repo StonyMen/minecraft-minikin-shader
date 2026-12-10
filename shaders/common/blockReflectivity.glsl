@@ -11,9 +11,9 @@
 // the seams of a solid surface, which the strength already keeps faint, and the
 // wide mid-dark frames, cracks and stains of a bright or translucent surface,
 // which have to be skipped wholesale. hence two gates, 0.10 and 0.60, not one
-// per row. the table must hold exactly REFLECTIVITY_COUNT entries;
-// tools/check.py fails if the two sides disagree
-const vec3 BLOCK_REFLECTIVITY[REFLECTIVITY_COUNT] = vec3[REFLECTIVITY_COUNT](
+// per row. the table derives its own length below, so no second count can
+// drift away from it
+const vec3 BLOCK_REFLECTIVITY[] = vec3[](
    vec3(0.0),              // default, no row
    vec3(0.70, 0.10, 0.05), // iron
    vec3(0.70, 0.10, 0.05), // copper, unoxidised
@@ -28,6 +28,8 @@ const vec3 BLOCK_REFLECTIVITY[REFLECTIVITY_COUNT] = vec3[REFLECTIVITY_COUNT](
    vec3(0.50, 0.60, 0.05), // ice
    vec3(0.50, 0.60, 0.05)  // slime and honey
 );
+
+const int REFLECTIVITY_COUNT = BLOCK_REFLECTIVITY.length();
 
 // amethyst and the ice crystal are the surfaces that have to glow and reflect at
 // the same time, and an id can only be one of the two, so they reach this stage

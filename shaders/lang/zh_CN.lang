@@ -49,7 +49,8 @@ option.WATER_GLINT_BRIGHTNESS=水面波光亮度
 
 # 环境 - 左列：天空 / 云
 screen.ATMOSPHERE_SCREEN=环境
-option.ENABLE_SKY=启用天空与云
+option.ENABLE_SKY=启用天空
+option.ENABLE_CLOUDS=启用云
 option.WEATHER_OPACITY=天气效果不透明度
 option.CLOUD_LIGHT_GAIN=云层受光面增亮强度
 option.CLOUD_SILVER_LINING=云层逆光边缘亮度

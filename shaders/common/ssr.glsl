@@ -126,12 +126,18 @@ vec3 applyReflections(vec3 color, vec2 uv) {
    float depth  = texture2D(depthtex0, uv).x;
    vec3 normal  = eye2view(prenormal);
    vec3 viewPos = screen2view(uv, depth);
-   vec3 feetPos = view2feet(viewPos);
-   vec3 worldPos = feet2world(feetPos);
-   float pixelDistance = min(1.0, length(feetPos)/16.0);
-   float stepSize = stepify(mix(1.0/512.0, 1.0/64.0, pixelDistance), 1.0/512.0);
 
-   normal += roughness * hash3(stepify(worldPos, stepSize));
+   // water carries no roughness, so the whole position chain behind the jitter
+   // is skipped for it; the normal still has to be normalised either way
+   if (roughness > 0.0) {
+      vec3 feetPos = view2feet(viewPos);
+      vec3 worldPos = feet2world(feetPos);
+      float pixelDistance = min(1.0, length(feetPos)/16.0);
+      float stepSize = stepify(mix(1.0/512.0, 1.0/64.0, pixelDistance), 1.0/512.0);
+
+      normal += roughness * hash3(stepify(worldPos, stepSize));
+   }
+
    normal = normalize(normal);
 
    // per surface: the blocks bake BLOCK_REFLECTION_STRENGTH into their reflectivity,

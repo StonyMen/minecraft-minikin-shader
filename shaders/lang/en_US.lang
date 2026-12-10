@@ -49,7 +49,8 @@ option.WATER_GLINT_BRIGHTNESS=Water glint brightness
 
 # Environment - left column: sky / clouds
 screen.ATMOSPHERE_SCREEN=Environment
-option.ENABLE_SKY=Sky and clouds
+option.ENABLE_SKY=Sky
+option.ENABLE_CLOUDS=Clouds
 option.WEATHER_OPACITY=Weather opacity
 option.CLOUD_LIGHT_GAIN=Cloud sunlit gain
 option.CLOUD_SILVER_LINING=Cloud backlit rim brightness

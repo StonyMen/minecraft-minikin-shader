@@ -25,7 +25,7 @@ float cloudEdge(vec2 uv) {
 void main() {
    // with the option off the pass still runs, so it has to drop its fragments
    // here instead; nothing is drawn and the clear colour shows through
-   #ifndef ENABLE_SKY
+   #ifndef ENABLE_CLOUDS
       discard;
    #endif
 
@@ -71,9 +71,15 @@ void main() {
 
    // forward scattering: the rim of a block is where the most light gets through
    float glow = pow(clamp(lightDot, 0.0, 1.0), CLOUD_RIM_SHARPNESS);
-   float edge = cloudEdge(texUV);
 
-   cloudColor += lightColor * glow * (0.3 + 0.7 * edge) * CLOUD_SILVER_LINING * clearSky;
+   // a runtime test, not #if: CLOUD_SILVER_LINING is a float, and the glsl
+   // preprocessor only takes integer constant expressions. the compiler folds
+   // the comparison, so at 0 the four taps below are gone anyway
+   if (CLOUD_SILVER_LINING > 0.0) {
+      float edge = cloudEdge(texUV);
+
+      cloudColor += lightColor * glow * (0.3 + 0.7 * edge) * CLOUD_SILVER_LINING * clearSky;
+   }
 
    cloudColor *= 1.0 - rainStrength * CLOUD_WEATHER_DARKNESS;
 

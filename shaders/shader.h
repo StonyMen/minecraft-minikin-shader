@@ -50,6 +50,14 @@
 #define SSR_STEP_SIZE 1.5    //[0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0]
 #define SSR_BINARY_STEPS 4   //[1 2 3 4 5 6 7 8 9 10]
 
+// both strengths at 0 means no surface can produce a reflection, so final.fsh
+// skips the trace and the two buffers it reads. the gbuffer still writes
+// colortex6/7: a DRAWBUFFERS comment is read before the preprocessor runs, so
+// an option cannot switch it off
+#if BLOCK_REFLECTION_STRENGTH > 0 || WATER_REFLECTION_STRENGTH > 0
+   #define REFLECTIONS_ON
+#endif
+
 #define SHADOW_PIXEL_BANDS 16     //[0 4 8 16 32 64 128 256 512 1024 2048]
 
 // translucent casters (glass, water, ice): 0 = none, 1 = grey shadow,
@@ -86,7 +94,11 @@ const float sunPathRotation = -30.0; //[-90.0 -85.0 -80.0 -75.0 -70.0 -65.0 -60.
 // take the same warm fill light, and a block id can only carry one row
 #define GLOWING_BLOCKS
 #define ENTITY_SHADOW_MODE 1 //[-1 0 1]
+// the sky (sun, moon, stars, the flat backdrop) and the cloud layer are separate
+// toggles: the clouds cost their own texture fetch loop, and wanting the sky
+// without clouds should not take the sun away with it
 #define ENABLE_SKY
+#define ENABLE_CLOUDS
 #define NETHER_COLOR_GRADING
 #define END_PORTAL
 
@@ -254,6 +266,8 @@ const float INV_SHADOW_MAX_DIST_SQUARED = 1.0/SHADOW_MAX_DIST_SQUARED;
 #ifdef ENABLE_FOG
 #endif
 #ifdef ENABLE_SKY
+#endif
+#ifdef ENABLE_CLOUDS
 #endif
 #ifdef ENTITY_SHADOW_MODE
 #endif

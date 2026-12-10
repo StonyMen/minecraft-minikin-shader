@@ -28,6 +28,15 @@ varying vec3 normal;
 varying vec4 ambient;
 varying vec4 color;
 
+#ifdef THE_END
+   varying vec3 endTint;
+#endif
+
+// see program/translucent.fsh: the flash lights this stage too
+#ifdef END_FLASH_SHADOWS
+   varying float diffuse;
+#endif
+
 #include "/common/math.glsl"
 #include "/common/transformations.glsl"
 #include "/common/getFogMix.glsl"
@@ -48,6 +57,11 @@ void main() {
    lightUV              = (gl_TextureMatrix[1] * gl_MultiTexCoord1).st;
    normal               = gl_Normal;
    ambient              = getAmbientColor(lightUV.t, sunHeight);
+   // same violet fill the opaque stage applies, so water and glass do not keep
+   // the overworld's colour temperature in the end
+   #ifdef THE_END
+      endTint = END_AMBIENT_TINT + END_AMBIENT_TILT*(gl_NormalMatrix * gl_Normal).xyz;
+   #endif
    reflectivity         = 0.0;
    waterTextureStrength = 0.0;
 
@@ -62,6 +76,14 @@ void main() {
    feetPos = view2feet(getViewPosition());
    fogMix = getFogMix(feetPos);
    gradientFogColor = getFogColor(fogMix, feetPos);
+
+   #ifdef END_FLASH_SHADOWS
+      diffuse = clamp(2.5*dot(normalize(gl_NormalMatrix * gl_Normal),
+                              normalize(shadowLightPosition)),
+                      -0.3333, 1.0)
+              * (1.0 - fogMix)
+              * endFlashIntensity;
+   #endif
 
    // vanilla puts the block's transparency in the vertex alpha. that value is
    // folded into the light here and the alpha reset, because the fragment stage

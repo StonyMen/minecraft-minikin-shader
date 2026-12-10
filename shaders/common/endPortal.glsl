@@ -19,7 +19,7 @@ const vec3 PORTAL_TINT_DIRECTION = vec3(0.2873, 0.5746, 0.7661);
 // cannot bind: it is the average of that product
 const vec3 PORTAL_BASE = vec3(0.010, 0.034, 0.068);
 
-const vec3 PORTAL_LAYER_COLORS[16] = vec3[16](
+const vec3 PORTAL_LAYER_COLORS[PORTAL_LAYER_COUNT] = vec3[PORTAL_LAYER_COUNT](
    vec3(0.022087, 0.098399, 0.110818), vec3(0.011892, 0.095924, 0.089485),
    vec3(0.027636, 0.101689, 0.100326), vec3(0.046564, 0.109883, 0.114838),
    vec3(0.064901, 0.117696, 0.097189), vec3(0.063761, 0.086895, 0.123646),
@@ -27,7 +27,7 @@ const vec3 PORTAL_LAYER_COLORS[16] = vec3[16](
    vec3(0.106152, 0.131144, 0.195191), vec3(0.097721, 0.110188, 0.187229),
    vec3(0.133516, 0.138278, 0.148582), vec3(0.070006, 0.243332, 0.235792),
    vec3(0.196766, 0.142899, 0.214696), vec3(0.047281, 0.315338, 0.321970),
-   vec3(0.204675, 0.390010, 0.302066), vec3(0.080955, 0.314821, 0.661491)
+   vec3(0.204675, 0.390010, 0.302066)
 );
 
 // both portal blocks share one flat vertex colour, so the colour itself is the

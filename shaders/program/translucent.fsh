@@ -19,6 +19,19 @@ varying vec3 normal;
 varying vec4 ambient;
 varying vec4 color;
 
+#ifdef THE_END
+   varying vec3 endTint;
+#endif
+
+// the flash is the end's only directional light, so the half transparent stage
+// takes the same one the opaque stage does
+#ifdef END_FLASH_SHADOWS
+   varying float diffuse;
+
+   #include "/common/transformations.glsl"
+   #include "/common/getLightStrength.glsl"
+#endif
+
 #include "/common/math.glsl"
 #include "/common/getTorchColor.glsl"
 
@@ -56,6 +69,20 @@ void main() {
                                           * reflectivityParams.x * BLOCK_REFLECTION_SCALE*BLOCK_REFLECTION_STRENGTH));
       reflectionRoughness = reflectivityParams.z;
    }
+
+   #ifdef THE_END
+      ambientTint.rgb *= endTint;
+   #endif
+
+   // added, never multiplied, exactly like lit.fsh: with no flash the term is
+   // zero and a surface keeps the brightness it had before
+   #ifdef END_FLASH_SHADOWS
+      float albedoLuma = luma(albedo.rgb * tint.rgb);
+      float lightBrightness = max(0.0, SUN_LIGHT_BRIGHTNESS - 0.5*pow3(albedoLuma));
+      vec3 flashLight = getLightStrength(diffuse, lightUV.t, feetPos);
+
+      ambientTint.rgb += flashLight * lightBrightness * END_FLASH_LIGHT_COLOR * END_FLASH_LIGHT_STRENGTH;
+   #endif
 
    ambientTint.rgb += getTorchColor(lightUV.s, ambientTint.rgb, feetPos);
 

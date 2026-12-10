@@ -21,6 +21,12 @@ vec3 getTorchColor(float torchLight, vec3 ambient, vec3 feetPos) {
 
    #endif
 
+   // no block light and no held light: the whole falloff chain below would
+   // only be multiplied by zero
+   if (strength <= 0.0) {
+      return vec3(0.0);
+   }
+
    // the falloff curve follows the brightness setting and the light at the eye:
    // a dark cave gets a hard edge so the torch stays a torch, a lit surface gets
    // a smooth ramp so it does not band

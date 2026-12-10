@@ -12,6 +12,12 @@ What it guards:
   * no raw numeric block ids left in the shader sources
   * option names used by shaders.properties exist in shader.h, and every option
     with a value list is actually reachable from some screen
+  * every option a sliders= entry names is numeric (has a value list)
+  * every #if in shaders.properties / block.properties names a known option
+  * both lang files cover every menu entry, and their value.X.N keys match the
+    value list in shader.h
+  * the performance profiles all set the same option set
+  * no file mixes CRLF and LF line endings
   * no tabs, no trailing whitespace, final newline present
 """
 
@@ -94,37 +100,44 @@ def check_wrappers() -> None:
 
 DEFINE_RE = re.compile(r"^\s*#define\s+([A-Za-z_]\w*)\s*(.*)$")
 CONST_RE = re.compile(r"^\s*const\s+\w+\s+([A-Za-z_]\w*)\s*=")
+VALUE_LIST_RE = re.compile(r"//\[([^\]]*)\]")
 
 
-def shader_options() -> tuple[dict[str, bool], set[str]]:
-    """name -> has_value_list, plus every declared name."""
-    options: dict[str, bool] = {}
+def shader_options() -> tuple[dict[str, list[str]], set[str]]:
+    """name -> value list, plus every declared name."""
+    options: dict[str, list[str]] = {}
     declared: set[str] = set()
-    for number, line in enumerate(text(SHADERS / "shader.h").splitlines(), 1):
+    for line in text(SHADERS / "shader.h").splitlines():
         match = DEFINE_RE.match(line)
         if match:
             name, rest = match.group(1), match.group(2)
             declared.add(name)
-            if "//[" in rest:
-                options[name] = True
+            values = VALUE_LIST_RE.search(rest)
+            if values:
+                options[name] = values.group(1).split()
             continue
         match = CONST_RE.match(line)
         if match:
             name = match.group(1)
             declared.add(name)
-            if "//[" in line:
-                options[name] = True
+            values = VALUE_LIST_RE.search(line)
+            if values:
+                options[name] = values.group(1).split()
     return options, declared
 
 
-def property_names() -> set[str]:
-    names: set[str] = set()
-    for line in text(SHADERS / "shaders.properties").splitlines():
+def property_entries(path: Path):
+    for line in text(path).splitlines():
         line = line.strip()
         if line.startswith("#") or "=" not in line:
             continue
         key, _, value = line.partition("=")
-        key = key.strip()
+        yield key.strip(), value
+
+
+def property_names() -> set[str]:
+    names: set[str] = set()
+    for key, value in property_entries(SHADERS / "shaders.properties"):
         if key == "screen":
             continue  # lists sub-screens only, checked by check_screens
         if key == "sliders":
@@ -141,12 +154,7 @@ def property_names() -> set[str]:
 def check_screens() -> None:
     listed: set[str] = set()
     defined: set[str] = set()
-    for line in text(SHADERS / "shaders.properties").splitlines():
-        line = line.strip()
-        if line.startswith("#") or "=" not in line:
-            continue
-        key, _, value = line.partition("=")
-        key = key.strip()
+    for key, value in property_entries(SHADERS / "shaders.properties"):
         if key == "screen":
             listed.update(re.findall(r"\[([A-Za-z_]\w*)\]", value))
         elif key.startswith("screen.") and not key.endswith(".columns"):
@@ -167,17 +175,94 @@ def check_options() -> None:
             warnings.append(f"shader.h: option '{name}' has a value list but no screen shows it")
 
 
+def check_property_conditions() -> None:
+    # a renamed option still referenced by an #if in either properties file
+    # silently evaluates to 0, which turns a feature off instead of failing.
+    # iris' own macros are MC_* and IRIS_*; everything else must exist in shader.h
+    _, declared = shader_options()
+    condition = re.compile(r"^#\s*(?:if|elif)\s+(.+)$")
+    identifier = re.compile(r"\b[A-Za-z_]\w*\b")
+    keywords = {"defined", "true", "false"}
+
+    for path in (SHADERS / "shaders.properties", SHADERS / "block.properties"):
+        for number, line in enumerate(text(path).splitlines(), 1):
+            match = condition.match(line.strip())
+            if not match:
+                continue
+            for name in identifier.findall(match.group(1)):
+                if name in keywords or name in declared:
+                    continue
+                if name.startswith(("MC_", "IRIS_", "IS_")):
+                    continue
+                errors.append(
+                    f"{rel(path)}:{number}: '{name}' in the condition is not declared in shader.h"
+                )
+
+
+def check_sliders() -> None:
+    options, _ = shader_options()
+    for key, value in property_entries(SHADERS / "shaders.properties"):
+        if key != "sliders":
+            continue
+        for name in value.split():
+            if name not in options:
+                errors.append(
+                    f"shaders.properties: slider '{name}' has no value list in shader.h"
+                )
+
+
+def check_lang() -> None:
+    options, _ = shader_options()
+    menu = property_names()
+
+    for path in sorted((SHADERS / "lang").glob("*.lang")):
+        content = text(path)
+        keys = set(re.findall(r"^option\.([A-Za-z_]\w*)=", content, re.MULTILINE))
+
+        for name in sorted(menu - keys):
+            errors.append(f"{rel(path)}: missing option.{name}")
+        for name in sorted(keys - menu):
+            warnings.append(f"{rel(path)}: option.{name} is not shown by any screen")
+
+        # a value key that does not line up with the list shows the wrong label
+        # on the wrong step, which is worse than showing the raw number
+        for name, values in options.items():
+            found = set(
+                re.findall(r"^value\." + name + r"\.(-?[0-9.]+)=", content, re.MULTILINE)
+            )
+            if found and found != set(values):
+                errors.append(
+                    f"{rel(path)}: value.{name}.* does not match the value list in shader.h"
+                )
+
+
+def check_profiles() -> None:
+    profiles: dict[str, set[str]] = {}
+    for key, value in property_entries(SHADERS / "shaders.properties"):
+        if key.startswith("profile."):
+            profiles[key[len("profile."):]] = set(re.findall(r"([A-Za-z_]\w*)=", value))
+
+    # a profile patches what it lists and inherits the rest, so an option present
+    # in one profile and missing from another depends on which was selected before
+    reference_name, reference = next(iter(profiles.items()), ("", set()))
+    for name, keys in profiles.items():
+        if keys != reference:
+            missing = ", ".join(sorted(reference - keys)) or "-"
+            extra = ", ".join(sorted(keys - reference)) or "-"
+            errors.append(
+                f"shaders.properties: profile.{name} differs from profile.{reference_name} "
+                f"(missing: {missing}; extra: {extra})"
+            )
+
+
 BLOCK_ID_RE = re.compile(r"^block\.(\d+)\s*=", re.MULTILINE)
 ENTITY_ID_RE = re.compile(r"^entity\.(\d+)\s*=", re.MULTILINE)
 DEFINE_ID_RE = re.compile(r"^#define\s+(BLOCK_\w+|ENTITY_\w+)\s+(\d+)\.0", re.MULTILINE)
-REFLECTIVITY_COUNT_RE = re.compile(r"^#define\s+REFLECTIVITY_COUNT\s+(\d+)", re.MULTILINE)
 REFLECTIVITY_BASE_RE = re.compile(r"^#define\s+REFLECTIVITY_INDEX_BASE\s+(\d+)", re.MULTILINE)
 
 
 def check_ids() -> None:
     ids_source = text(SHADERS / "common" / "ids.glsl")
-
-    count = int(REFLECTIVITY_COUNT_RE.search(ids_source).group(1))
     base = int(REFLECTIVITY_BASE_RE.search(ids_source).group(1))
 
     block_ids = {int(value) for value in BLOCK_ID_RE.findall(text(SHADERS / "block.properties"))}
@@ -200,24 +285,23 @@ def check_ids() -> None:
         errors.append(f"entity.properties: entity.{value} has no define in common/ids.glsl")
     for value in sorted(defined_entity_ids - entity_ids):
         errors.append(f"ids.glsl: ENTITY_ id {value} is not defined in entity.properties")
+
+    # the table derives its own length, so there is no second count that can
+    # drift away from it; the check here only reconciles the ids with the body
+    table = text(SHADERS / "common" / "blockReflectivity.glsl")
+    body = table.split("const vec3 BLOCK_REFLECTIVITY[", 1)[-1].split(");", 1)[0]
+    count = len(re.findall(r"vec3\(", body))
+
     if len(reflectivity_ids) != count - 1:
         errors.append(
             f"block.properties: {len(reflectivity_ids)} reflectivity ids, "
-            f"REFLECTIVITY_COUNT is {count} (index 0 is the default entry)"
+            f"the table holds {count} entries (index 0 is the default)"
         )
     if reflectivity_ids and reflectivity_ids[-1] > base + count - 1:
         errors.append(
             f"block.properties: block.{reflectivity_ids[-1]} exceeds the table "
             f"(highest valid id is {base + count - 1})"
         )
-
-    # count only the entries of the initialiser, so a standalone const vec3
-    # elsewhere in the same file is not mistaken for a table row
-    table = text(SHADERS / "common" / "blockReflectivity.glsl")
-    body = table.split("const vec3 BLOCK_REFLECTIVITY[", 1)[-1].split(");", 1)[0]
-    entries = len(re.findall(r"vec3\(", body))
-    if entries != count:
-        errors.append(f"blockReflectivity.glsl: {entries} entries, expected {count}")
 
     # numeric block ids must not leak into the shader sources: they belong in
     # block.properties and arrive as a name from common/ids.glsl. 20000 is in the
@@ -263,6 +347,24 @@ def check_varyings() -> None:
             errors.append(f"{rel(vsh)}: varying '{name}' is declared in the fragment stage only")
 
 
+def check_line_endings() -> None:
+    # git normalises on the way in, so either ending is fine on its own; a mix
+    # inside one file is not, and it is what turns a small edit into a whole
+    # file diff
+    targets = [p for p in SHADERS.rglob("*") if p.is_file()]
+    targets += [p for p in (ROOT / "tools").glob("*") if p.is_file()]
+    targets += [ROOT / name for name in
+                ("README.md", ".editorconfig", ".gitattributes", ".gitignore", "LICENSE.txt")]
+    for path in sorted(targets):
+        if not path.exists():
+            continue
+        data = path.read_bytes()
+        crlf = data.count(b"\r\n")
+        lf = data.count(b"\n") - crlf
+        if crlf and lf:
+            errors.append(f"{rel(path)}: mixed CRLF and LF line endings")
+
+
 def check_format() -> None:
     for path in sorted(p for p in SHADERS.rglob("*") if p.is_file()):
         content = text(path)
@@ -284,8 +386,13 @@ def main() -> int:
     check_wrappers()
     check_options()
     check_screens()
+    check_property_conditions()
+    check_sliders()
+    check_lang()
+    check_profiles()
     check_ids()
     check_varyings()
+    check_line_endings()
     check_format()
 
     for message in errors:

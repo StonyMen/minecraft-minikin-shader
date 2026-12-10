@@ -22,6 +22,7 @@
 
 // common/blockReflectivity.glsl: block.<20000 + index>
 #define REFLECTIVITY_INDEX_BASE 20000.0
-#define REFLECTIVITY_COUNT 13
+// the table length is derived in common/blockReflectivity.glsl from the array
+// itself, so there is no count to keep in sync here
 
 #endif
