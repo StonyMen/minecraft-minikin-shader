@@ -1,8 +1,8 @@
 #include "/shader.h"
 
-// see program/translucent.vsh for the stage itself. the water keeps its own fixed
-// value while glass and ice take theirs from the reflectivity table, so the two
-// paths meet again here only because they share the same buffers
+// fragment half of the translucent stage. water starts from a fixed reflectivity
+// and glass or ice from a row in the table, so the two meet again here only
+// because they write the same buffers; the layout at the bottom matches lit.fsh
 
 varying float fogMix;
 varying float reflectivity;
@@ -61,10 +61,9 @@ void main() {
 
       tint.a = min(tint.a, WATER_MAX_OPACITY);
    } else if (hasReflectivity > 0.5) {
-      // the opaque stage reads the texture luma for this, and glass and ice only
-      // have it once the texture is sampled, so the same rule is repeated here.
-      // the result is capped below the water value because ssr.glsl treats
-      // anything above it as water and scales it with the water slider
+      // the opaque stage reads the texture luma for this, but glass and ice only
+      // have it once the texture is sampled. capped below the water value,
+      // because ssr.glsl treats anything above that as water and uses its scale
       reflectionStrength = min(0.9, max(0.0, (luma(albedo.rgb) - reflectivityParams.y)
                                           * reflectivityParams.x * BLOCK_REFLECTION_SCALE*BLOCK_REFLECTION_STRENGTH));
       reflectionRoughness = reflectivityParams.z;

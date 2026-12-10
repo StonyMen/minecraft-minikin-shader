@@ -1,22 +1,20 @@
 #include "/shader.h"
 
-// the translucent stage: water, glass, ice, stained glass, slime and the other
-// see-through blocks. it runs before the composite pass, so it writes the same
-// reflection buffers lit.fsh writes and common/ssr.glsl traces them later
+// water, glass, ice, stained glass, slime and the other see-through blocks. it
+// writes the same reflection buffers lit.fsh does, and common/ssr.glsl traces
+// them once the frame is complete
 
 attribute vec4 mc_Entity;
 
 // everything here is constant across a face or comes from a lightmap lookup, so
-// it is cheaper to interpolate than to recompute per fragment
+// interpolating it is cheaper than recomputing it per fragment
 varying float fogMix;
 // 0-1, how much this surface reflects. water carries WATER_REFLECTIVITY, every
 // other surface starts at 0 and, if it has a row in the table, is recomputed
-// from the texture in the fragment stage. the strength option is applied once
-// in ssr.glsl
+// from the texture in the fragment stage. the strength is applied in ssr.glsl
 varying float reflectivity;
-// the table row this surface belongs to, if any. glass and ice are tuned in the
-// same table as the opaque blocks, so the class means the same thing on both
-// sides of the pipeline
+// the table row for this surface, if it has one: glass and ice are tuned in the
+// same table as the opaque blocks, so a row means the same on both sides
 varying vec3 reflectivityParams;
 varying float hasReflectivity;
 varying float waterTextureStrength;
@@ -32,7 +30,7 @@ varying vec4 color;
    varying vec3 endTint;
 #endif
 
-// see program/translucent.fsh: the flash lights this stage too
+// the flash is the end's only directional light, so this stage takes it too
 #ifdef END_FLASH_SHADOWS
    varying float diffuse;
 #endif

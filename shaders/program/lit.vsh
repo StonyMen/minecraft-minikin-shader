@@ -98,9 +98,8 @@ void main() {
                         : BLOCK_REFLECTIVITY[reflectivityIndex];
    #endif
 
-   // vanilla shades lava by its own falloff; this only pulls the near-black
-   // parts of the texture up towards the lava colour so it does not read as
-   // burnt rock against a bright background
+   // vanilla shades lava by its own falloff; this only lifts the near-black parts
+   // of the texture towards the lava colour, so it does not read as burnt rock
    if (mc_Entity.x == BLOCK_LAVA) {
       color.rgb = mix(vec3(0.8, 0.5, 0.3), vec3(1.0), rescale(color.rgb, vec3(0.54), vec3(0.9)));
    }
@@ -115,10 +114,9 @@ void main() {
 
    #ifdef HAS_SHADOWS
       // vanilla's per-face shading, applied before the lightmap: east/west 0.6,
-      // north/south 0.8, up 1.0 and down 0.5. only done where a shadow pass can
-      // justify the faceting; flat everywhere else. the step() below is the
-      // floor of that clamp, so a light source stays at full brightness
-      // whichever way it faces
+      // north/south 0.8, up 1.0, down 0.5. only where a shadow can justify the
+      // faceting; flat everywhere else. the step() is the floor of the clamp, so
+      // a light source stays at full brightness whichever way it faces
       vec3 lightNormal = gl_NormalMatrix * gl_Normal;
 
       lightNormal = isThin ? vec3(0.0, 1.0, 0.0) : view2eye(lightNormal);

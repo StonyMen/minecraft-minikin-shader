@@ -1,10 +1,9 @@
 #include "/shader.h"
 
-// final shading for every lit surface. the light is assembled first - lightmap,
-// then the directional light and its shadow, then the torch - and only then
-// multiplies the texture, fog last, which is the order vanilla shades in. the
-// reflection data is written to colortex6/7 on the way out instead of applied
-// here, because the trace needs the finished frame to sample
+// final shading for every lit surface: lightmap, directional light and its
+// shadow, then the torch, then the texture, fog last - the order vanilla shades
+// in. reflection data leaves through colortex6/7 instead of being applied here,
+// because the trace needs the finished frame to sample
 
 flat varying float lightSourceLevel;
 varying float fogMix;
@@ -128,8 +127,8 @@ void main() {
 
    #ifdef HAS_SHADOWS
       // bright surfaces glare in direct light, so the gain drops as the texture
-      // approaches white. the end has neither sun nor moon to tell apart, so its
-      // flash always takes the sun slider
+      // approaches white. the end has neither sun nor moon, so its flash always
+      // takes the sun slider
       #ifdef END_FLASH_SHADOWS
          float directStrength = SUN_LIGHT_BRIGHTNESS;
       #else
@@ -153,9 +152,8 @@ void main() {
 
    #ifdef END_FLASH_SHADOWS
       // added, never multiplied: with no flash the term is exactly zero, so the
-      // end keeps the brightness it has today and the flash is the only thing
-      // that ever changes. the shadow lookup is the overworld one, so the light
-      // disappears where the flash is blocked
+      // end never changes brightness on its own. the shadow lookup is the
+      // overworld one, so the light disappears where the flash is blocked
       vec3 flashLight = getLightStrength(diffuse, lightUV.t, feetPos);
 
       ambient.rgb += flashLight * lightBrightness * END_FLASH_LIGHT_COLOR * END_FLASH_LIGHT_STRENGTH;
@@ -177,11 +175,10 @@ void main() {
       );
    #endif
 
-   // enchantment glint: Iris no longer draws the glint as a pass of its own, the
-   // glint sampler rides along with the item/entity draw, so it has to be added
-   // here or enchanted items and worn armor lose the effect entirely. vanilla
-   // squares the modulated sample (its "Matches BlendFunction.GLINT" curve) and
-   // applies it after the lightmap, before fog - same place as this
+   // enchantment glint: iris no longer draws it as a pass of its own, the
+   // sampler rides along with the item draw, so it has to be added here or
+   // enchanted items and armour lose the effect. vanilla squares the modulated
+   // sample and applies it after the lightmap, before fog - the same place
    #ifdef IRIS_INLINE_GLINT
       if (mc_hasGlint()) {
          vec3 glint = mc_sampleGlint();

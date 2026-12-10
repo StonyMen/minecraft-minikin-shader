@@ -13,9 +13,8 @@ varying vec4 color;
 void main() {
    #ifdef THE_END
       // the dome is the tiled galaxy texture and the star streaks are generated
-      // on top of it, but they answer to different switches: the stars stay when
-      // only the dome is hidden, so the two options never have to be dragged
-      // together. only both at once leaves nothing to draw
+      // on top, but they answer to different switches: the stars stay when only
+      // the dome is hidden. only both off leaves nothing to draw
       #if !defined ENABLE_SKY && !defined ENABLE_END_STARS
          discard;
       #endif
