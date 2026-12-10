@@ -19,7 +19,7 @@
 // the sun and the moon get one slider each. which one applies is decided by
 // sunHeight dropping below the horizon, the same test getLightColor uses to
 // pick its colour, so strength and colour can never disagree
-#define LIGHT_BRIGHTNESS 0.8 //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0 1.05 1.1 1.15 1.2 1.25 1.3 1.35 1.4 1.45 1.5 1.55 1.6 1.65 1.7 1.75 1.8 1.85 1.9 1.95 2.0]
+#define SUN_LIGHT_BRIGHTNESS 0.8 //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0 1.05 1.1 1.15 1.2 1.25 1.3 1.35 1.4 1.45 1.5 1.55 1.6 1.65 1.7 1.75 1.8 1.85 1.9 1.95 2.0]
 #define MOON_LIGHT_BRIGHTNESS 0.8 //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0 1.05 1.1 1.15 1.2 1.25 1.3 1.35 1.4 1.45 1.5 1.55 1.6 1.65 1.7 1.75 1.8 1.85 1.9 1.95 2.0]
 
 // the end has no sun, so its only directional light is the flash. this scales
@@ -38,7 +38,7 @@
 // differ only in where they are applied - blocks bake theirs in lit.fsh through
 // BLOCK_REFLECTION_SCALE below, the water is scaled in common/ssr.glsl - so the
 // same number has to produce the same strength on both
-#define BLOCK_REFLECTIONS 5          //[0 1 2 3 4 5 6 7 8 9 10]
+#define BLOCK_REFLECTION_STRENGTH 5  //[0 1 2 3 4 5 6 7 8 9 10]
 #define WATER_REFLECTION_STRENGTH 5  //[0 1 2 3 4 5 6 7 8 9 10]
 // under water the trace runs the same way, but everything it returns is scaled
 // by this. a full strength reflection down there reads as a mirror laid over the
@@ -50,11 +50,11 @@
 #define SSR_STEP_SIZE 1.5    //[0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0]
 #define SSR_BINARY_STEPS 4   //[1 2 3 4 5 6 7 8 9 10]
 
-#define SHADOW_PIXEL 16     //[0 4 8 16 32 64 128 256 512 1024 2048]
+#define SHADOW_PIXEL_BANDS 16     //[0 4 8 16 32 64 128 256 512 1024 2048]
 
 // translucent casters (glass, water, ice): 0 = none, 1 = grey shadow,
 // 2 = the block's own colour. 1 and 2 cost two extra shadow map lookups
-#define COLORED_SHADOWS 1 //[0 1 2]
+#define TRANSLUCENT_SHADOW_MODE 1 //[0 1 2]
 
 // engine parameters: read by Iris, not by the shaders themselves
 const int   shadowMapResolution = 1024;  //[256 512 1024 2048 3072 4096]
@@ -73,7 +73,7 @@ const float sunPathRotation = -30.0; //[-90.0 -85.0 -80.0 -75.0 -70.0 -65.0 -60.
 #define WATER_WAVE_SPEED 2         //[0 1 2 3 4 5 6 7 8 9 10]
 #define WATER_BRIGHTNESS 0.5       //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
 #define WATER_SATURATION 0.8       //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
-#define WATER_A 0.8                //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
+#define WATER_MAX_OPACITY 0.8      //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
 #define WATER_MIN_GLINT 8          //[-1 0 1 2 3 4 5 6 7 8 9 10]
 #define WATER_GLINT_CUTOFF 0.6     //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
 #define WATER_GLINT_BRIGHTNESS 0.8 //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0 1.05 1.1 1.15 1.2 1.25 1.3 1.35 1.4 1.45 1.5 1.55 1.6 1.65 1.7 1.75 1.8 1.85 1.9 1.95 2.0]
@@ -82,14 +82,16 @@ const float sunPathRotation = -30.0; //[-90.0 -85.0 -80.0 -75.0 -70.0 -65.0 -60.
 #define END_STARS_AMOUNT 128.0 //[128.0 256.0 512.0 1024.0 2048.0]
 #define END_STARS_OPACITY 0.2 //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
 
-#define GLOWING_ORES
-#define SHADOW_ENTITY 1 //[-1 0 1]
+// the row behind this is not only ores: emissive plants and the sculk sensor
+// take the same warm fill light, and a block id can only carry one row
+#define GLOWING_BLOCKS
+#define ENTITY_SHADOW_MODE 1 //[-1 0 1]
 #define ENABLE_SKY
 #define NETHER_COLOR_GRADING
 #define END_PORTAL
 
 // -1 = off, 0 = only while holding a light, 1 = always
-#define HAND_DYNAMIC_LIGHTING 0 //[-1 0 1]
+#define HAND_LIGHT_MODE 0 //[-1 0 1]
 
 #ifdef OVERWORLD
    #define ENABLE_SHADOWS
@@ -187,7 +189,7 @@ const vec3  CLOUD_MOON_COLOR   = vec3(0.52, 0.70, 1.0);
 // the end
 const vec3  END_AMBIENT_TINT = vec3(0.83, 0.7, 1.0);
 // trail decay per channel (r,g,b,a); a bigger value gives a shorter streak
-const vec4  END_STAR_DECAY   = vec4(200.0, 500.0, 100.0, 100.0);
+const vec4  END_STARS_DECAY  = vec4(200.0, 500.0, 100.0, 100.0);
 #define END_AMBIENT_TILT 0.02
 #define END_SKY_TINT 0.9
 
@@ -222,7 +224,7 @@ const vec3  END_FLASH_LIGHT_COLOR = vec3(1.0, 0.92, 1.0);
 #define SUNRISE 0.9675 // 23220
 
 // worldTime arrives in ticks and one day is 24000 of them
-const float NORMALIZE_TIME = 1.0/24000.0;
+const float DAY_FRACTION_PER_TICK = 1.0/24000.0;
 
 // the two fog sliders are independent, so the order has to be repaired rather
 // than trusted: clamp() with a min above its max is undefined in glsl, and a
@@ -233,10 +235,10 @@ const float OVERWORLD_FOG_MIN = min(OVERWORLD_FOG_SLIDER_A, OVERWORLD_FOG_SLIDER
 const float OVERWORLD_FOG_MAX = max(OVERWORLD_FOG_SLIDER_A, OVERWORLD_FOG_SLIDER_B);
 
 // the lightmap is block light on x and sky light on y. AMBIENT_UV.x is the
-// column getAmbientColor reads the sky-only ambient from; TORCH_UV_SCALE is the
+// column getAmbientColor reads the sky-only ambient from; TORCH_UV_RANGE is the
 // span of that x axis getTorchColor rescales the torch brightness against
 const vec2 AMBIENT_UV = vec2(8.0/255.0, 247.0/255.0);
-const vec2 TORCH_UV_SCALE = vec2(8.0/255.0, 231.0/255.0);
+const vec2 TORCH_UV_RANGE = vec2(8.0/255.0, 231.0/255.0);
 
 // squared, so the shadow distance test in getLightStrength needs no sqrt
 const float SHADOW_MAX_DIST_SQUARED = shadowDistance * shadowDistance;
@@ -253,7 +255,7 @@ const float INV_SHADOW_MAX_DIST_SQUARED = 1.0/SHADOW_MAX_DIST_SQUARED;
 #endif
 #ifdef ENABLE_SKY
 #endif
-#ifdef SHADOW_ENTITY
+#ifdef ENTITY_SHADOW_MODE
 #endif
 #ifdef NETHER_COLOR_GRADING
 #endif

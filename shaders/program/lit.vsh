@@ -35,15 +35,15 @@ varying vec3 gradientFogColor;
    varying vec3 endTint;
 #endif
 
-#if BLOCK_REFLECTIONS > 0
+#if BLOCK_REFLECTION_STRENGTH > 0
    flat varying vec3 blockReflectivity;
    varying vec3 normal;
 
    #include "/common/blockReflectivity.glsl"
 #endif
 
-#ifdef GLOWING_ORES
-   flat varying float isOre;
+#ifdef GLOWING_BLOCKS
+   flat varying float glowAmount;
 #endif
 
 #include "/common/math.glsl"
@@ -84,7 +84,7 @@ void main() {
       endTint = END_AMBIENT_TINT + END_AMBIENT_TILT*(gl_NormalMatrix * gl_Normal).xyz;
    #endif
 
-   #if BLOCK_REFLECTIONS > 0
+   #if BLOCK_REFLECTION_STRENGTH > 0
       normal = encodeNormal(gl_Normal);
 
       // block.<20000 + n> is table entry n. anything without an entry has an id
@@ -105,8 +105,8 @@ void main() {
       color.rgb = mix(vec3(0.8, 0.5, 0.3), vec3(1.0), rescale(color.rgb, vec3(0.54), vec3(0.9)));
    }
 
-   #ifdef GLOWING_ORES
-      isOre = float(mc_Entity.x == BLOCK_GLOWING || mc_Entity.x == BLOCK_CRYSTAL);
+   #ifdef GLOWING_BLOCKS
+      glowAmount = float(mc_Entity.x == BLOCK_GLOWING || mc_Entity.x == BLOCK_CRYSTAL);
    #endif
 
    // crops and plants are drawn as crossed quads with a side-facing normal, so

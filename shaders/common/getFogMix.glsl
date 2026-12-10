@@ -6,7 +6,7 @@
 
 // fogStartMult scales the vanilla start distance: 1.0 keeps it, smaller values
 // start the fog farther out
-float calcFogMix(vec3 feetPos, float fogStartMult, float farDist) {
+float getFogMixAt(vec3 feetPos, float fogStartMult, float farDist) {
    float len = length(feetPos);
    float cylinderLen = max(length(feetPos.xz), abs(feetPos.y));
 
@@ -35,7 +35,7 @@ float getFogMix(vec3 feetPos) {
 
    if (fogEnd < far) {
       // a fog effect (like blindness) is active
-      return calcFogMix(feetPos, 1.0, far);
+      return getFogMixAt(feetPos, 1.0, far);
    }
 
    #if defined GBUFFERS_SKYBASIC
@@ -49,7 +49,7 @@ float getFogMix(vec3 feetPos) {
          // worldTime folded to 0-1 over one day, then turned into a distance
          // from sunset. a larger value starts the fog farther out, so the air is
          // clear at noon and closes in after dark
-         float x = worldTime * NORMALIZE_TIME;
+         float x = worldTime * DAY_FRACTION_PER_TICK;
 
          x = clamp(25.0*(x < MIDNIGHT ? SUNSET - x : x - SUNRISE) + 0.3,
                   OVERWORLD_FOG_MIN,
@@ -61,7 +61,7 @@ float getFogMix(vec3 feetPos) {
          float x = 1.0;
       #endif
 
-      return calcFogMix(feetPos, x, far);
+      return getFogMixAt(feetPos, x, far);
    #endif
    #endif
 }

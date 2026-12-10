@@ -6,30 +6,30 @@ profile.HIGH=高
 
 # 光影 - 左列：光照
 screen.SHADOWS_SCREEN=光影
-option.LIGHT_BRIGHTNESS=太阳光强度
+option.SUN_LIGHT_BRIGHTNESS=太阳光强度
 option.MOON_LIGHT_BRIGHTNESS=月亮光强度
 option.sunPathRotation=日月轨道斜角
 option.END_FLASH_LIGHT_STRENGTH=末地闪光强度
 
 # 光影 - 右列：阴影
 option.ENABLE_SHADOWS=启用阴影
-option.COLORED_SHADOWS=半透明阴影
-value.COLORED_SHADOWS.0=§a关闭
-value.COLORED_SHADOWS.1=§e无色
-value.COLORED_SHADOWS.2=§e彩色
-option.SHADOW_ENTITY=实体阴影
-value.SHADOW_ENTITY.-1=§a关闭
-value.SHADOW_ENTITY.0=§e仅玩家
-value.SHADOW_ENTITY.1=§e全部实体
+option.TRANSLUCENT_SHADOW_MODE=半透明阴影
+value.TRANSLUCENT_SHADOW_MODE.0=§a关闭
+value.TRANSLUCENT_SHADOW_MODE.1=§e无色
+value.TRANSLUCENT_SHADOW_MODE.2=§e彩色
+option.ENTITY_SHADOW_MODE=实体阴影
+value.ENTITY_SHADOW_MODE.-1=§a关闭
+value.ENTITY_SHADOW_MODE.0=§e仅玩家
+value.ENTITY_SHADOW_MODE.1=§e全部实体
 option.shadowDistance=阴影距离
 option.entityShadowDistanceMul=实体阴影距离倍率
 option.shadowMapResolution=阴影贴图分辨率
-option.SHADOW_PIXEL=阴影像素化网格密度
+option.SHADOW_PIXEL_BANDS=阴影像素化网格密度
 
 # 反射
 screen.REFLECTIONS_SCREEN=反射
 option.WATER_REFLECTION_STRENGTH=水面反射强度
-option.BLOCK_REFLECTIONS=方块反射强度
+option.BLOCK_REFLECTION_STRENGTH=方块反射强度
 option.UNDERWATER_REFLECTION_MULT=水下反射乘数
 option.SSR_STEP_SIZE=反射光线步长系数
 option.SSR_MAX_STEPS=反射光线最大步进次数
@@ -38,7 +38,7 @@ option.SSR_BINARY_STEPS=反射命中二分细化次数
 # 水面 - 左列：亮度 / 不透明度 / 颜色
 screen.WATER_SCREEN=水面
 option.WATER_BRIGHTNESS=水面亮度
-option.WATER_A=水面不透明度
+option.WATER_MAX_OPACITY=水面不透明度
 option.WATER_SATURATION=水面颜色饱和度
 
 # 水面 - 右列：波浪 / 波光
@@ -65,10 +65,10 @@ option.END_STARS_OPACITY=末地星辰不透明度
 
 # 其他 - 全部条目在左列
 screen.OTHER_SCREEN=其他
-option.HAND_DYNAMIC_LIGHTING=手持动态光照
-value.HAND_DYNAMIC_LIGHTING.-1=§a关闭
-value.HAND_DYNAMIC_LIGHTING.0=§e手持光源时
-value.HAND_DYNAMIC_LIGHTING.1=§e始终
-option.GLOWING_ORES=矿石自发光
+option.HAND_LIGHT_MODE=手持动态光照
+value.HAND_LIGHT_MODE.-1=§a关闭
+value.HAND_LIGHT_MODE.0=§e手持光源时
+value.HAND_LIGHT_MODE.1=§e始终
+option.GLOWING_BLOCKS=方块自发光
 option.NETHER_COLOR_GRADING=下界饱和度校正
 option.END_PORTAL=末地传送门改进

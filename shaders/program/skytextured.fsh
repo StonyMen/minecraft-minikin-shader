@@ -46,7 +46,7 @@ void main() {
 
       // per-channel trail decay (R,G,B,A): a bigger k gives shorter, sharper
       // streaks. dividing by invDist keeps the centre of a cell brightest
-      vec4 stars = exp(fract(invDist + slice + time) * -END_STAR_DECAY) / invDist;
+      vec4 stars = exp(fract(invDist + slice + time) * -END_STARS_DECAY) / invDist;
 
       gl_FragData[0] = albedo + clamp(stars, vec4(0.0), vec4(1.0)) * END_STARS_OPACITY;
    #else

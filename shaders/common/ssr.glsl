@@ -131,10 +131,10 @@ vec3 applyReflections(vec3 color, vec2 uv) {
    float pixelDistance = min(1.0, length(feetPos)/16.0);
    float stepSize = stepify(mix(1.0/512.0, 1.0/64.0, pixelDistance), 1.0/512.0);
 
-   normal += roughness * random3(stepify(worldPos, stepSize));
+   normal += roughness * hash3(stepify(worldPos, stepSize));
    normal = normalize(normal);
 
-   // per surface: the blocks bake BLOCK_REFLECTIONS into their reflectivity,
+   // per surface: the blocks bake BLOCK_REFLECTION_STRENGTH into their reflectivity,
    // the water is scaled here
    float reflectionStrength = reflectivity;
 

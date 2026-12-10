@@ -5,13 +5,13 @@
 
 // white noise from a 2d input: same cell, same value, no texture lookup. callers
 // floor the position first so neighbouring fragments agree
-float random(vec2 v) {
+float hash2(vec2 v) {
    return fract(sin(dot(v, vec2(18.9898, 28.633))) * 4378.5453);
 }
 
 // signed noise in -0.5..0.5 from a position, used to break up reflection
 // directions on a rough surface so it does not mirror like glass
-vec3 random3(vec3 v) {
+vec3 hash3(vec3 v) {
    v = fract(v * vec3(0.3183099, 0.3678794, 0.7071068)); // 1/pi, 1/e, 1/sqrt(2)
    v += dot(v, v.yzx + 19.19);
 
@@ -34,11 +34,11 @@ vec3 rescale(vec3 x, vec3 a, vec3 b) {
    return clamp((x - a) / (b - a), vec3(0.0), vec3(1.0));
 }
 
-float round(float x) {
+float roundHalf(float x) {
    return floor(x + 0.5);
 }
 
-vec3 round(vec3 x) {
+vec3 roundHalf(vec3 x) {
    return floor(x + 0.5);
 }
 
@@ -49,14 +49,14 @@ float squaredLength(vec3 v) {
 // snap to a grid so every fragment inside one cell gets the same result: this is
 // what keeps the reflection noise and the shadow bands still while moving
 float stepify(float x, float stepSize) {
-   return round(x / stepSize) * stepSize;
+   return roundHalf(x / stepSize) * stepSize;
 }
 
 vec3 stepify(vec3 x, float stepSize) {
-   return round(x / stepSize) * stepSize;
+   return roundHalf(x / stepSize) * stepSize;
 }
 
-// snap a position to `bands` cells per block. SHADOW_PIXEL uses it to trade
+// snap a position to `bands` cells per block. SHADOW_PIXEL_BANDS uses it to trade
 // shadow resolution for a deliberate blocky look
 vec3 bandify(vec3 value, float bands) {
    return (floor(value*bands + 0.01) + 0.5) / bands;
@@ -69,7 +69,7 @@ float fogify(float x, float w) {
 }
 
 // smoothstep for an input already known to be in 0..1
-float smoothe(float x) {
+float smoothCurve(float x) {
    return x*x*(3.0 - 2.0*x);
 }
 

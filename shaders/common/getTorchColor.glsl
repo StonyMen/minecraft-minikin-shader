@@ -11,9 +11,9 @@ vec3 getTorchColor(float torchLight, vec3 ambient, vec3 feetPos) {
    // would overdrive the two mixes below
    float brightness = clamp(screenBrightness, 0.0, 1.0);
 
-   float strength = rescale(torchLight, TORCH_UV_SCALE.x, TORCH_UV_SCALE.y);
+   float strength = rescale(torchLight, TORCH_UV_RANGE.x, TORCH_UV_RANGE.y);
 
-   #if HAND_DYNAMIC_LIGHTING >= 0
+   #if HAND_LIGHT_MODE >= 0
 
       // the held light has to look like a placed light of the same level, so it
       // uses vanilla's falloff constant rather than a radius in blocks
@@ -24,7 +24,7 @@ vec3 getTorchColor(float torchLight, vec3 ambient, vec3 feetPos) {
    // the falloff curve follows the brightness setting and the light at the eye:
    // a dark cave gets a hard edge so the torch stays a torch, a lit surface gets
    // a smooth ramp so it does not band
-   strength = mix(strength*strength, smoothe(strength), brightness);
+   strength = mix(strength*strength, smoothCurve(strength), brightness);
    strength = mix(strength*strength, strength, max(1.0 - brightness, eyeBrightnessSmooth.y/240.0));
 
    // torch falloff: outer ring, middle ring (linear mix by strength) and a warm

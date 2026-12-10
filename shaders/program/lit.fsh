@@ -24,13 +24,13 @@ varying vec3 gradientFogColor;
    varying vec3 endTint;
 #endif
 
-#if BLOCK_REFLECTIONS > 0
+#if BLOCK_REFLECTION_STRENGTH > 0
    flat varying vec3 blockReflectivity;
    varying vec3 normal;
 #endif
 
-#ifdef GLOWING_ORES
-   flat varying float isOre;
+#ifdef GLOWING_BLOCKS
+   flat varying float glowAmount;
 #endif
 
 #include "/common/math.glsl"
@@ -106,13 +106,13 @@ void main() {
       ambient.rgb *= endTint;
    #endif
 
-   // a glowing ore gets a warm fill light of its own, scaled by how bright its
+   // a glowing block gets a warm fill light of its own, scaled by how bright its
    // texture is, so it reads as emitting rather than as painted bright
-   #ifdef GLOWING_ORES
+   #ifdef GLOWING_BLOCKS
       ambient.rgb = mix(
          ambient.rgb,
          vec3(1.0, 0.9, 0.9),
-         isOre * 0.3333*squaredLength(rescale(albedo.rgb, vec3(0.59), vec3(1.0)))
+         glowAmount * 0.3333*squaredLength(rescale(albedo.rgb, vec3(0.59), vec3(1.0)))
       );
    #endif
 
@@ -131,9 +131,9 @@ void main() {
       // approaches white. the end has neither sun nor moon to tell apart, so its
       // flash always takes the sun slider
       #ifdef END_FLASH_SHADOWS
-         float directStrength = LIGHT_BRIGHTNESS;
+         float directStrength = SUN_LIGHT_BRIGHTNESS;
       #else
-         float directStrength = sunHeight > 0.01 ? LIGHT_BRIGHTNESS : MOON_LIGHT_BRIGHTNESS;
+         float directStrength = sunHeight > 0.01 ? SUN_LIGHT_BRIGHTNESS : MOON_LIGHT_BRIGHTNESS;
       #endif
 
       float lightBrightness = max(0.0, directStrength - 0.5*pow3(albedoLuma));
@@ -198,12 +198,12 @@ void main() {
    /* DRAWBUFFERS:067 */
    gl_FragData[0] = albedo;
 
-   #if BLOCK_REFLECTIONS > 0
+   #if BLOCK_REFLECTION_STRENGTH > 0
       // the normal is packed into 0-1 because color buffers cannot hold
       // negatives. the flag in z lets common/ssr.glsl tell a surface this pass
       // shaded from a texel nothing ever drew to
       float reflectivity = max(0.0, (albedoLuma - blockReflectivity.y) * blockReflectivity.x
-                                    * BLOCK_REFLECTION_SCALE*BLOCK_REFLECTIONS);
+                                    * BLOCK_REFLECTION_SCALE*BLOCK_REFLECTION_STRENGTH);
 
       gl_FragData[1] = vec4(normal, 1.0);
       gl_FragData[2] = vec4(reflectivity, blockReflectivity.z, 0.5, 1.0);

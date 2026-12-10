@@ -17,9 +17,9 @@ varying float reflectivity;
 // the table row this surface belongs to, if any. glass and ice are tuned in the
 // same table as the opaque blocks, so the class means the same thing on both
 // sides of the pipeline
-varying vec3 reflParams;
-varying float reflEntry;
-varying float waterTexStrength;
+varying vec3 reflectivityParams;
+varying float hasReflectivity;
+varying float waterTextureStrength;
 varying vec2 lightUV;
 varying vec2 texUV;
 varying vec3 feetPos;
@@ -43,21 +43,21 @@ void main() {
 
    float sunHeight = view2feet(sunPosition).y;
 
-   color            = gl_Color;
-   texUV            = (gl_TextureMatrix[0] * gl_MultiTexCoord0).st;
-   lightUV          = (gl_TextureMatrix[1] * gl_MultiTexCoord1).st;
-   normal           = gl_Normal;
-   ambient          = getAmbientColor(lightUV.t, sunHeight);
-   reflectivity     = 0.0;
-   waterTexStrength = 0.0;
+   color                = gl_Color;
+   texUV                = (gl_TextureMatrix[0] * gl_MultiTexCoord0).st;
+   lightUV              = (gl_TextureMatrix[1] * gl_MultiTexCoord1).st;
+   normal               = gl_Normal;
+   ambient              = getAmbientColor(lightUV.t, sunHeight);
+   reflectivity         = 0.0;
+   waterTextureStrength = 0.0;
 
    // a surface with a row takes its strength from the fragment stage, where the
    // texture luma is available. one without a row keeps 0, so the table is the
    // only place a translucent surface can get a reflection from
    float tableOffset = mc_Entity.x - REFLECTIVITY_INDEX_BASE;
    bool inTable = tableOffset >= 1.0 && tableOffset <= float(REFLECTIVITY_COUNT - 1);
-   reflEntry = inTable ? 1.0 : 0.0;
-   reflParams = inTable ? BLOCK_REFLECTIVITY[int(tableOffset)] : vec3(0.0);
+   hasReflectivity = inTable ? 1.0 : 0.0;
+   reflectivityParams = inTable ? BLOCK_REFLECTIVITY[int(tableOffset)] : vec3(0.0);
 
    feetPos = view2feet(getViewPosition());
    fogMix = getFogMix(feetPos);
@@ -65,27 +65,27 @@ void main() {
 
    // vanilla puts the block's transparency in the vertex alpha. that value is
    // folded into the light here and the alpha reset, because the fragment stage
-   // rebuilds the opacity from WATER_A so the setting always has the last word
+   // rebuilds the opacity from WATER_MAX_OPACITY so the setting always has the last word
    ambient.rgb *= color.a;
    color.a = 1.0;
 
    if (mc_Entity.x == BLOCK_WATER) {
-      // one random per block, not per fragment: the waves and the still-water
+      // one noise per block, not per fragment: the waves and the still-water
       // glint have to stay attached to their block or they crawl when moving
-      float posRandom = random(floor(feetPos.xz) + floor(cameraPosition.xz));
+      float blockNoise = hash2(floor(feetPos.xz) + floor(cameraPosition.xz));
 
       #if WATER_WAVE_SIZE > 0
 
          // only a horizontal surface gets the wave offset; the sides of a water
          // block are vertical and tilting their normal breaks the reflections
          if (abs(normal.y) > 0.8) {
-            normal = normalize(normal + getWaterWave(posRandom, feetPos));
+            normal = normalize(normal + getWaterWave(blockNoise, feetPos));
          }
 
       #endif
 
       reflectivity = WATER_REFLECTIVITY;
-      waterTexStrength = getWaterTextureStrength(posRandom);
+      waterTextureStrength = getWaterTextureStrength(blockNoise);
    }
 
    normal = encodeNormal(normal);

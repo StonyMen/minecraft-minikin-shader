@@ -6,30 +6,30 @@ profile.HIGH=High
 
 # Light & shadows - left column: lighting
 screen.SHADOWS_SCREEN=Light & shadows
-option.LIGHT_BRIGHTNESS=Sun light strength
+option.SUN_LIGHT_BRIGHTNESS=Sun light strength
 option.MOON_LIGHT_BRIGHTNESS=Moon light strength
 option.sunPathRotation=Sun and moon path angle
 option.END_FLASH_LIGHT_STRENGTH=End flash strength
 
 # Light & shadows - right column: shadows
 option.ENABLE_SHADOWS=Enable shadows
-option.COLORED_SHADOWS=Translucent shadows
-value.COLORED_SHADOWS.0=§aOff
-value.COLORED_SHADOWS.1=§eMonochrome
-value.COLORED_SHADOWS.2=§eColored
-option.SHADOW_ENTITY=Entity shadows
-value.SHADOW_ENTITY.-1=§aOff
-value.SHADOW_ENTITY.0=§ePlayer
-value.SHADOW_ENTITY.1=§eAll entities
+option.TRANSLUCENT_SHADOW_MODE=Translucent shadows
+value.TRANSLUCENT_SHADOW_MODE.0=§aOff
+value.TRANSLUCENT_SHADOW_MODE.1=§eMonochrome
+value.TRANSLUCENT_SHADOW_MODE.2=§eColored
+option.ENTITY_SHADOW_MODE=Entity shadows
+value.ENTITY_SHADOW_MODE.-1=§aOff
+value.ENTITY_SHADOW_MODE.0=§ePlayer
+value.ENTITY_SHADOW_MODE.1=§eAll entities
 option.shadowDistance=Shadow distance
 option.entityShadowDistanceMul=Entity shadow range
 option.shadowMapResolution=Shadow map resolution
-option.SHADOW_PIXEL=Shadow pixel grid
+option.SHADOW_PIXEL_BANDS=Shadow pixel grid
 
 # Reflections
 screen.REFLECTIONS_SCREEN=Reflections
 option.WATER_REFLECTION_STRENGTH=Water reflection strength
-option.BLOCK_REFLECTIONS=Block reflection strength
+option.BLOCK_REFLECTION_STRENGTH=Block reflection strength
 option.UNDERWATER_REFLECTION_MULT=Underwater reflection multiplier
 option.SSR_STEP_SIZE=Reflection ray step size
 option.SSR_MAX_STEPS=Reflection ray steps
@@ -38,7 +38,7 @@ option.SSR_BINARY_STEPS=Reflection hit refinement steps
 # Water - left column: brightness / opacity / color
 screen.WATER_SCREEN=Water
 option.WATER_BRIGHTNESS=Water brightness
-option.WATER_A=Water opacity
+option.WATER_MAX_OPACITY=Water opacity
 option.WATER_SATURATION=Water color saturation
 
 # Water - right column: waves / glint
@@ -65,10 +65,10 @@ option.END_STARS_OPACITY=End stars opacity
 
 # Other - every entry in the left column
 screen.OTHER_SCREEN=Other
-option.HAND_DYNAMIC_LIGHTING=Hand dynamic light
-value.HAND_DYNAMIC_LIGHTING.-1=§aOff
-value.HAND_DYNAMIC_LIGHTING.0=§eWith light
-value.HAND_DYNAMIC_LIGHTING.1=§eAlways
-option.GLOWING_ORES=Ore glow
+option.HAND_LIGHT_MODE=Hand dynamic light
+value.HAND_LIGHT_MODE.-1=§aOff
+value.HAND_LIGHT_MODE.0=§eWith light
+value.HAND_LIGHT_MODE.1=§eAlways
+option.GLOWING_BLOCKS=Block glow
 option.NETHER_COLOR_GRADING=Nether saturation
 option.END_PORTAL=End portal

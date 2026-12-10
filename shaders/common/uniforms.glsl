@@ -42,8 +42,8 @@ uniform int   entityId;
 uniform vec4  entityColor;
 uniform ivec2 eyeBrightnessSmooth;
 
-// held light: a constant when HAND_DYNAMIC_LIGHTING forces it on
-#if HAND_DYNAMIC_LIGHTING == 1
+// held light: a constant when HAND_LIGHT_MODE forces it on
+#if HAND_LIGHT_MODE == 1
    const int heldBlockLightValue = 14;
 #else
    uniform int heldBlockLightValue;

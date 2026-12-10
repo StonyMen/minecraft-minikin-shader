@@ -23,10 +23,10 @@ vec3 getLightStrength(float diffuse, float skyLight, vec3 feetPos) {
       return vec3(0.5*diffuse);
    #endif
 
-   // SHADOW_PIXEL snaps the lookup position to a grid, which trades resolution
+   // SHADOW_PIXEL_BANDS snaps the lookup position to a grid, which trades resolution
    // for a deliberate blocky shadow; 0 keeps the lookup smooth
-   #if SHADOW_PIXEL > 0
-      vec3 pos = world2feet(bandify(feet2world(feetPos), SHADOW_PIXEL));
+   #if SHADOW_PIXEL_BANDS > 0
+      vec3 pos = world2feet(bandify(feet2world(feetPos), SHADOW_PIXEL_BANDS));
    #else
       vec3 pos = feetPos;
    #endif
@@ -48,7 +48,7 @@ vec3 getLightStrength(float diffuse, float skyLight, vec3 feetPos) {
       float depthScale  = 3.0 / shadowProjection[2].z;
 
       // mode 0 ignores translucent casters, so only the opaque layer counts
-      #if COLORED_SHADOWS > 0
+      #if TRANSLUCENT_SHADOW_MODE > 0
          float casterDepth = texture2D(shadowtex0, shadowUV.st).x;
       #else
          float casterDepth = texture2D(shadowtex1, shadowUV.st).x;
@@ -60,7 +60,7 @@ vec3 getLightStrength(float diffuse, float skyLight, vec3 feetPos) {
       // when nothing opaque is there
       vec3 blocker = vec3(0.0);
 
-      #if COLORED_SHADOWS > 0
+      #if TRANSLUCENT_SHADOW_MODE > 0
          float opaqueDepth = texture2D(shadowtex1, shadowUV.st).x;
          float opaque = clamp((opaqueDepth - shadowUV.z) * depthScale, 0.0, 1.0);
 
@@ -72,7 +72,7 @@ vec3 getLightStrength(float diffuse, float skyLight, vec3 feetPos) {
 
             // a fully opaque caster passes TRANSLUCENT_SHADOW_TRANSMIT of the
             // light; mode 2 keeps its tint, mode 1 its luminance
-            #if COLORED_SHADOWS == 2
+            #if TRANSLUCENT_SHADOW_MODE == 2
                vec3 tint = caster.rgb * TRANSLUCENT_SHADOW_TRANSMIT;
             #else
                vec3 tint = vec3(luma(caster.rgb) * TRANSLUCENT_SHADOW_TRANSMIT);
