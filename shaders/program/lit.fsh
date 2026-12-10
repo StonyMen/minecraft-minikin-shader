@@ -161,17 +161,6 @@ void main() {
       ambient.rgb += flashLight * lightBrightness * END_FLASH_LIGHT_COLOR * END_FLASH_LIGHT_STRENGTH;
    #endif
 
-   #ifdef THE_END
-      // tweakeroo's gamma override pushes screenBrightness far past 1 (iris
-      // forwards options.gamma unclamped), which floods the lightmap and leaves
-      // the end's violet tint as the only colour in the frame. desaturate once
-      // the override is on. the ramp starts above 1.0, which the vanilla slider
-      // cannot reach, so a normal session keeps the tint exactly as it is
-      float overBright = clamp(screenBrightness - 1.0, 0.0, 1.0);
-
-      ambient.rgb = mix(ambient.rgb, vec3(luma(ambient.rgb)), overBright);
-   #endif
-
    ambient.rgb += getTorchColor(lightUV.s, ambient.rgb, feetPos);
 
    albedo.rgb *= ambientOcclusion;
