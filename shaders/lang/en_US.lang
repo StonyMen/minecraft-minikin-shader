@@ -10,6 +10,10 @@ option.SUN_LIGHT_BRIGHTNESS=Sun light strength
 option.MOON_LIGHT_BRIGHTNESS=Moon light strength
 option.sunPathRotation=Sun and moon path angle
 option.END_FLASH_LIGHT_STRENGTH=End flash strength
+option.HAND_LIGHT_MODE=Hand dynamic light
+value.HAND_LIGHT_MODE.-1=§aOff
+value.HAND_LIGHT_MODE.0=§eWith light
+value.HAND_LIGHT_MODE.1=§eAlways
 
 # Light & shadows - right column: shadows
 option.ENABLE_SHADOWS=Enable shadows
@@ -26,17 +30,19 @@ option.entityShadowDistanceMul=Entity shadow range
 option.shadowMapResolution=Shadow map resolution
 option.SHADOW_PIXEL_BANDS=Shadow pixel grid
 
-# Reflections
-screen.REFLECTIONS_SCREEN=Reflections
-option.WATER_REFLECTION_STRENGTH=Water reflection strength
+# Blocks - left column: reflection strength
+screen.BLOCK_SCREEN=Blocks
 option.BLOCK_REFLECTION_STRENGTH=Block reflection strength
-option.UNDERWATER_REFLECTION_MULT=Underwater reflection multiplier
+
+# Blocks - right column: reflection trace quality
 option.SSR_STEP_SIZE=Reflection ray step size
 option.SSR_MAX_STEPS=Reflection ray steps
 option.SSR_BINARY_STEPS=Reflection hit refinement steps
 
-# Water - left column: brightness / opacity / color
+# Water - left column: reflection / brightness / opacity / color
 screen.WATER_SCREEN=Water
+option.WATER_REFLECTION_STRENGTH=Water reflection strength
+option.UNDERWATER_REFLECTION_MULT=Underwater reflection multiplier
 option.WATER_BRIGHTNESS=Water brightness
 option.WATER_MAX_OPACITY=Water opacity
 option.WATER_SATURATION=Water color saturation
@@ -44,32 +50,26 @@ option.WATER_SATURATION=Water color saturation
 # Water - right column: waves / glint
 option.WATER_WAVE_SPEED=Wave speed
 option.WATER_GLINT_CUTOFF=Water glint cutoff
-option.WATER_MIN_GLINT=Still water texture strength
 option.WATER_GLINT_BRIGHTNESS=Water glint brightness
+option.WATER_MIN_GLINT=Still water texture strength
 
 # Environment - left column: sky / clouds
 screen.ATMOSPHERE_SCREEN=Environment
 option.ENABLE_SKY=Sky
 option.ENABLE_CLOUDS=Clouds
-option.WEATHER_OPACITY=Weather opacity
 option.CLOUD_LIGHT_GAIN=Cloud sunlit gain
 option.CLOUD_SILVER_LINING=Cloud backlit rim brightness
 option.CLOUD_WEATHER_DARKNESS=Cloud rain darkening
 
-# Environment - right column: fog / end stars
+# Environment - right column: fog / weather
 option.ENABLE_FOG=Fog
+option.WEATHER_OPACITY=Weather opacity
 option.OVERWORLD_FOG_MIN_SLIDER=Overworld fog density
 option.OVERWORLD_FOG_MAX_SLIDER=Overworld sunset fog density
-option.END_STARS_SPEED=End stars speed
-option.END_STARS_AMOUNT=End stars density
-option.END_STARS_OPACITY=End stars opacity
 
 # Other - every entry in the left column
 screen.OTHER_SCREEN=Other
-option.HAND_LIGHT_MODE=Hand dynamic light
-value.HAND_LIGHT_MODE.-1=§aOff
-value.HAND_LIGHT_MODE.0=§eWith light
-value.HAND_LIGHT_MODE.1=§eAlways
 option.GLOWING_BLOCKS=Block glow
 option.NETHER_COLOR_GRADING=Nether saturation
 option.END_PORTAL=End portal
+option.ENABLE_END_STARS=End stars

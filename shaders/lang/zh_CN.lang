@@ -10,6 +10,10 @@ option.SUN_LIGHT_BRIGHTNESS=太阳光强度
 option.MOON_LIGHT_BRIGHTNESS=月亮光强度
 option.sunPathRotation=日月轨道斜角
 option.END_FLASH_LIGHT_STRENGTH=末地闪光强度
+option.HAND_LIGHT_MODE=手持动态光照
+value.HAND_LIGHT_MODE.-1=§a关闭
+value.HAND_LIGHT_MODE.0=§e手持光源时
+value.HAND_LIGHT_MODE.1=§e始终
 
 # 光影 - 右列：阴影
 option.ENABLE_SHADOWS=启用阴影
@@ -26,17 +30,19 @@ option.entityShadowDistanceMul=实体阴影距离倍率
 option.shadowMapResolution=阴影贴图分辨率
 option.SHADOW_PIXEL_BANDS=阴影像素化网格密度
 
-# 反射
-screen.REFLECTIONS_SCREEN=反射
-option.WATER_REFLECTION_STRENGTH=水面反射强度
+# 方块 - 左列：反射强度
+screen.BLOCK_SCREEN=方块
 option.BLOCK_REFLECTION_STRENGTH=方块反射强度
-option.UNDERWATER_REFLECTION_MULT=水下反射乘数
+
+# 方块 - 右列：反射光线追踪质量
 option.SSR_STEP_SIZE=反射光线步长系数
 option.SSR_MAX_STEPS=反射光线最大步进次数
 option.SSR_BINARY_STEPS=反射命中二分细化次数
 
-# 水面 - 左列：亮度 / 不透明度 / 颜色
+# 水面 - 左列：反射 / 亮度 / 不透明度 / 颜色
 screen.WATER_SCREEN=水面
+option.WATER_REFLECTION_STRENGTH=水面反射强度
+option.UNDERWATER_REFLECTION_MULT=水下反射乘数
 option.WATER_BRIGHTNESS=水面亮度
 option.WATER_MAX_OPACITY=水面不透明度
 option.WATER_SATURATION=水面颜色饱和度
@@ -44,32 +50,26 @@ option.WATER_SATURATION=水面颜色饱和度
 # 水面 - 右列：波浪 / 波光
 option.WATER_WAVE_SPEED=波浪速度
 option.WATER_GLINT_CUTOFF=水面波光阈值
-option.WATER_MIN_GLINT=静止水面纹理保留量
 option.WATER_GLINT_BRIGHTNESS=水面波光亮度
+option.WATER_MIN_GLINT=静止水面纹理保留量
 
 # 环境 - 左列：天空 / 云
 screen.ATMOSPHERE_SCREEN=环境
 option.ENABLE_SKY=启用天空
 option.ENABLE_CLOUDS=启用云
-option.WEATHER_OPACITY=天气效果不透明度
 option.CLOUD_LIGHT_GAIN=云层受光面增亮强度
 option.CLOUD_SILVER_LINING=云层逆光边缘亮度
 option.CLOUD_WEATHER_DARKNESS=雨天云层压暗强度
 
-# 环境 - 右列：雾 / 末地星辰
+# 环境 - 右列：雾 / 天气
 option.ENABLE_FOG=启用雾
+option.WEATHER_OPACITY=天气效果不透明度
 option.OVERWORLD_FOG_MIN_SLIDER=主世界常规雾浓度
 option.OVERWORLD_FOG_MAX_SLIDER=主世界日出日落雾浓度
-option.END_STARS_SPEED=末地星辰移动速度
-option.END_STARS_AMOUNT=末地星辰密度
-option.END_STARS_OPACITY=末地星辰不透明度
 
 # 其他 - 全部条目在左列
 screen.OTHER_SCREEN=其他
-option.HAND_LIGHT_MODE=手持动态光照
-value.HAND_LIGHT_MODE.-1=§a关闭
-value.HAND_LIGHT_MODE.0=§e手持光源时
-value.HAND_LIGHT_MODE.1=§e始终
 option.GLOWING_BLOCKS=方块自发光
 option.NETHER_COLOR_GRADING=下界饱和度校正
 option.END_PORTAL=末地传送门改进
+option.ENABLE_END_STARS=末地星辰

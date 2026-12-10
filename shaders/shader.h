@@ -86,19 +86,18 @@ const float sunPathRotation = -30.0; //[-90.0 -85.0 -80.0 -75.0 -70.0 -65.0 -60.
 #define WATER_GLINT_CUTOFF 0.6     //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
 #define WATER_GLINT_BRIGHTNESS 0.8 //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0 1.05 1.1 1.15 1.2 1.25 1.3 1.35 1.4 1.45 1.5 1.55 1.6 1.65 1.7 1.75 1.8 1.85 1.9 1.95 2.0]
 
-#define END_STARS_SPEED  0.01  //[0.002 0.005 0.01 0.02 0.05 0.1 0.5]
-#define END_STARS_AMOUNT 128.0 //[128.0 256.0 512.0 1024.0 2048.0]
-#define END_STARS_OPACITY 0.2 //[0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
-
 // the row behind this is not only ores: emissive plants and the sculk sensor
 // take the same warm fill light, and a block id can only carry one row
 #define GLOWING_BLOCKS
 #define ENTITY_SHADOW_MODE 1 //[-1 0 1]
-// the sky (sun, moon, stars, the flat backdrop) and the cloud layer are separate
-// toggles: the clouds cost their own texture fetch loop, and wanting the sky
-// without clouds should not take the sun away with it
+// the sky (sun, moon, the flat backdrop), the cloud layer and the end's star
+// field are three separate toggles: the clouds cost their own texture fetch
+// loop, wanting the sky without clouds should not take the sun away with it,
+// and the stars are a detail of the end's dome that has to survive the dome
+// itself being hidden
 #define ENABLE_SKY
 #define ENABLE_CLOUDS
+#define ENABLE_END_STARS
 #define NETHER_COLOR_GRADING
 #define END_PORTAL
 
@@ -202,6 +201,14 @@ const vec3  CLOUD_MOON_COLOR   = vec3(0.52, 0.70, 1.0);
 const vec3  END_AMBIENT_TINT = vec3(0.83, 0.7, 1.0);
 // trail decay per channel (r,g,b,a); a bigger value gives a shorter streak
 const vec4  END_STARS_DECAY  = vec4(200.0, 500.0, 100.0, 100.0);
+// the streaks used to be three sliders of their own. these are the values they
+// settled on, and only ENABLE_END_STARS in the options above survived: amount
+// packs more, thinner slices into the polar grid, speed scales how fast the
+// pattern scrolls through those slices, and opacity is how much of a streak
+// reaches the dome
+#define END_STARS_SPEED 0.01
+#define END_STARS_AMOUNT 128.0
+#define END_STARS_OPACITY 0.2
 #define END_AMBIENT_TILT 0.02
 #define END_SKY_TINT 0.9
 
@@ -268,6 +275,8 @@ const float INV_SHADOW_MAX_DIST_SQUARED = 1.0/SHADOW_MAX_DIST_SQUARED;
 #ifdef ENABLE_SKY
 #endif
 #ifdef ENABLE_CLOUDS
+#endif
+#ifdef ENABLE_END_STARS
 #endif
 #ifdef ENTITY_SHADOW_MODE
 #endif
