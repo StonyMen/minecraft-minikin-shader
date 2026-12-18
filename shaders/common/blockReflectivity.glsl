@@ -25,7 +25,8 @@ const vec3 BLOCK_REFLECTIVITY[] = vec3[](
    vec3(0.50, 0.60, 0.08), // quartz
    vec3(0.20, 0.60, 0.02), // glass
    vec3(0.50, 0.60, 0.05), // ice
-   vec3(0.50, 0.60, 0.05)  // slime and honey
+   vec3(0.50, 0.60, 0.05), // slime and honey
+   vec3(0.10, 0.10, 0.14)  // candles, same numbers as rock
 );
 
 const int REFLECTIVITY_COUNT = BLOCK_REFLECTIVITY.length();
